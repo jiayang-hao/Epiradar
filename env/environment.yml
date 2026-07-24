@@ -1,0 +1,25 @@
+name: epiradar
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pandas
+  - numpy
+  - scipy
+  - matplotlib
+  - seaborn
+  - requests
+  - openpyxl
+  - pip
+  - pip:
+      - pymc>=5.10
+      - arviz
+      - numpyro
+      - jax
+      - jaxlib
+      - numba
+      - statsmodels
+      - scikit-learn
+      - tabulate
+      - pdfplumber

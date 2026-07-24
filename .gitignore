@@ -1,0 +1,23 @@
+# 私有原始数据（真实敏感数据不入库）
+data/private/**
+!data/private/**/.gitkeep
+
+# 大体积原始数据
+*.pdf
+data/public/raw/**
+!data/public/raw/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# 环境
+*.egg-info/
+dist/
+build/
+
+# 系统
+Thumbs.db
+.DS_Store

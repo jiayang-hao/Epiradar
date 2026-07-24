@@ -1,0 +1,20 @@
+{
+  "fisher_info": [
+    [
+      152.7923688894472,
+      0.6982763582064405
+    ],
+    [
+      0.698276358206427,
+      15.909878152306394
+    ]
+  ],
+  "param_order": [
+    "logR",
+    "logk"
+  ],
+  "logR_logk_correlation": 0.01416260293343104,
+  "sd_logR_marginal": 0.08090823505267934,
+  "sd_logk_marginal": 0.2507322124209983,
+  "interpretation": "|corr|\u21921 \u8868\u793a R-k \u8054\u5408\u4e0d\u53ef\u8bc6\u522b\uff1bsd_logk \u7ed9\u51fa\u8be5\u6570\u636e\u91cf\u4e0b k \u4f30\u8ba1\u7684 CRLB \u4e0b\u754c"
+}
