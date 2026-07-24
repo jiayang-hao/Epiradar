@@ -121,19 +121,22 @@ def eakf_rt(cases: np.ndarray, w: np.ndarray, n_ens: int = 300,
 
 # ---------------------------------------------------------------- NUTS 金标准
 def nb_renewal_model(cases: np.ndarray, lam: np.ndarray,
-                     time_varying_k: bool = False) -> None:
+                     time_varying_k: bool = False,
+                     obs_mask: np.ndarray | None = None) -> None:
     """NumPyro NB 更新方程模型（NUTS 金标准）。
 
-    M1 (time_varying_k=False): R 分段常数(每周一个 logR 随机游走) + 固定 k
+    M1 (time_varying_k=False): logR 随机游走 + 固定 k
     M3 (time_varying_k=True):  logR 与 logk 双随机游走
-    先验: logR_t ~ RW(σ_R), logk_t ~ RW(σ_k), 弱信息先验。
+    先验: RW 尺度固定 0.2（正则化的弱信息选择；层级 HalfNormal 在短序列
+          上产生 funnel 几何导致不收敛，已实测弃用）。
+    obs_mask: 布尔数组，True=进入似然（用于 blocked K-fold 交叉验证）。
     """
     T = len(cases)
     log_r = numpyro.sample(
-        "log_r", dist.GaussianRandomWalk(scale=0.3, num_steps=T))
+        "log_r", dist.GaussianRandomWalk(scale=0.2, num_steps=T))
     if time_varying_k:
         log_k = numpyro.sample(
-            "log_k", dist.GaussianRandomWalk(scale=0.3, num_steps=T))
+            "log_k", dist.GaussianRandomWalk(scale=0.2, num_steps=T))
     else:
         log_k = numpyro.sample("log_k", dist.Normal(jnp.log(5.0), 1.0))
     r = jnp.exp(log_r)
@@ -141,12 +144,18 @@ def nb_renewal_model(cases: np.ndarray, lam: np.ndarray,
     mu = jnp.clip(r * lam, 1e-9)
     if k.ndim < mu.ndim:  # 固定 k：对齐样本批次维度
         k = jnp.expand_dims(k, -1)
-    numpyro.sample("obs", dist.NegativeBinomial2(mean=mu,
-                                                 concentration=k),
-                   obs=jnp.asarray(cases, dtype=jnp.float64))
+    if obs_mask is None:
+        # 默认掩码：仅 Λ_t > 0 的周进入似然（更新方程标准做法，
+        # 无历史的起始周 mu≡0，与参数无关）
+        obs_mask = lam > 0
+    with numpyro.handlers.mask(mask=jnp.asarray(obs_mask, dtype=bool)):
+        numpyro.sample("obs", dist.NegativeBinomial2(mean=mu,
+                                                     concentration=k),
+                       obs=jnp.asarray(cases, dtype=jnp.float64))
 
 
 def run_nuts(cases: np.ndarray, w: np.ndarray, time_varying_k: bool = False,
+             obs_mask: np.ndarray | None = None,
              n_warmup: int = 2000, n_samples: int = 4000, n_chains: int = 4,
              seed: int = 0):
     """运行 NUTS 并返回 (mcmc, idata)。调用方负责 ArviZ 诊断。"""
@@ -160,7 +169,8 @@ def run_nuts(cases: np.ndarray, w: np.ndarray, time_varying_k: bool = False,
                 progress_bar=False)
     rng_key = jax.random.PRNGKey(seed)
     mcmc.run(rng_key, cases=jnp.asarray(cases, dtype=jnp.float64),
-             lam=lam_j, time_varying_k=time_varying_k)
+             lam=lam_j, time_varying_k=time_varying_k,
+             obs_mask=obs_mask)
     idata = az.from_numpyro(mcmc)
     return mcmc, idata
 
@@ -199,3 +209,64 @@ def fisher_information_mc(cases: np.ndarray, w: np.ndarray, r0: float,
         h = np.asarray(hess_fn(theta0, jnp.asarray(obs, dtype=jnp.float64)))
         info_sum += -h
     return info_sum / n_rep
+
+
+# ------------------------------------------------- blocked K-fold 交叉验证
+def blocked_kfold_elpd(cases: np.ndarray, w: np.ndarray,
+                       time_varying_k: bool = False, n_folds: int = 5,
+                       n_warmup: int = 1000, n_samples: int = 1500,
+                       n_chains: int = 4, seed: int = 0
+                       ) -> dict:
+    """分块 K-fold 交叉验证（时间序列状态空间模型的正确 CV）。
+
+    标准 PSIS-LOO 对逐点随机游走模型失效（每个隐状态几乎独占一个
+    观测 → Pareto k 退化）。此处按连续周块留出，重新拟合后在留出块上
+    计算逐点 log predictive density，汇总为 elpd ± SE。
+
+    Args:
+        cases: 周病例计数。
+        w: 生成间隔 PMF。
+        time_varying_k: M3 开关。
+        n_folds: 折数（连续块）。
+
+    Returns:
+        dict(elpd, se, fold_elpds, pointwise_lpd)
+    """
+    from numpyro.infer import log_likelihood
+    T = len(cases)
+    lam = renewal_potential(cases, w)
+    valid = lam > 0  # 仅 Λ_t>0 的周参与似然（训练与留出两侧一致）
+    fold_edges = np.linspace(0, T, n_folds + 1).astype(int)
+    pointwise = np.full(T, np.nan)
+    fold_elpds = []
+    for f in range(n_folds):
+        lo, hi = fold_edges[f], fold_edges[f + 1]
+        mask = np.ones(T, dtype=bool)
+        mask[lo:hi] = False
+        train_mask = mask & valid
+        test_mask = (~mask) & valid
+        if test_mask.sum() == 0:
+            fold_elpds.append(0.0)
+            continue
+        mcmc, _ = run_nuts(cases, w, time_varying_k=time_varying_k,
+                           obs_mask=train_mask, n_warmup=n_warmup,
+                           n_samples=n_samples, n_chains=n_chains,
+                           seed=seed + f)
+        post = mcmc.get_samples(group_by_chain=False)
+        ll = log_likelihood(nb_renewal_model, post,
+                            cases=jnp.asarray(cases, dtype=jnp.float64),
+                            lam=jnp.asarray(lam),
+                            time_varying_k=time_varying_k,
+                            obs_mask=test_mask)  # 仅留出块进入似然
+        lpd = np.asarray(ll["obs"])  # (n_total_samples, T)，训练块为 0
+        # log-mean-exp 逐点 lpd
+        from scipy.special import logsumexp
+        pw = logsumexp(lpd, axis=0) - np.log(lpd.shape[0])
+        pointwise[lo:hi] = pw[lo:hi]
+        fold_elpds.append(float(pw.sum()))
+        print(f"  fold {f + 1}/{n_folds}: 留出周 {lo}-{hi - 1}, "
+              f"elpd={pw.sum():.2f}", flush=True)
+    elpd = float(np.nansum(pointwise))
+    se = float(np.nanstd(fold_elpds) * np.sqrt(n_folds))
+    return {"elpd": elpd, "se": se, "fold_elpds": fold_elpds,
+            "pointwise_lpd": pointwise.tolist()}
