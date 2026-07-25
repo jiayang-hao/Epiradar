@@ -521,45 +521,20 @@ class EpiRadarRealDataPipeline:
         fig.savefig(RES / "fig_kt_rt_chn_xbb.png", dpi=150)
         plt.close(fig)
         print(f"[Plot] k(t)/R(t) → {RES / 'fig_kt_rt_chn_xbb.png'}", flush=True)
+        print("[Note] 中国日度为稀疏报告 Discussion 案例，不作主验证；"
+              "主验证见日本周数据 + 模拟研究 (run_simulation_study.py)", flush=True)
 
-        # --- APF vs MCMC 后验对比
+        # --- APF 点估计（不用于与 NUTS 互证；粒子滤波 CI 经验覆盖率 ~18% 已弃用）
         apf_res = self.apf.fit(cases, lam, time_varying_k=True)
-        cmp_df = pd.DataFrame({
+        apf_pts = pd.DataFrame({
             "day_idx": np.arange(len(cases)),
-            "k_mcmc_median": kt_df.k_median,
-            "k_mcmc_lo": kt_df.k_lo, "k_mcmc_hi": kt_df.k_hi,
-            "k_apf_mean": apf_res.k_mean,
-            "k_apf_lo": apf_res.k_lo, "k_apf_hi": apf_res.k_hi,
-            "r_mcmc_median": kt_df.r_median,
-            "r_apf_mean": apf_res.r_mean,
+            "k_apf_point": apf_res.k_mean,
+            "r_apf_point": apf_res.r_mean,
+            "note": "APF point estimates only; do not use APF CI for inference",
         })
-        cmp_df.to_csv(RES / "apf_vs_mcmc_posterior.csv", index=False)
-        m = ~(np.isnan(cmp_df.k_mcmc_median) | np.isnan(cmp_df.k_apf_mean))
-        corr_k = float(np.corrcoef(cmp_df.loc[m, "k_mcmc_median"], cmp_df.loc[m, "k_apf_mean"])[0, 1])
-        rmse_k = float(np.sqrt(np.mean((cmp_df.loc[m, "k_mcmc_median"] - cmp_df.loc[m, "k_apf_mean"]) ** 2)))
-        print(f"[APF vs MCMC] k(t) Pearson r={corr_k:.3f}, RMSE={rmse_k:.3f}", flush=True)
-
-        fig, ax = plt.subplots(1, 2, figsize=(12, 4.5))
-        ax[0].plot(cmp_df.k_mcmc_median, lw=2, label="MCMC median", color="tab:orange")
-        ax[0].fill_between(cmp_df.day_idx, cmp_df.k_mcmc_lo, cmp_df.k_mcmc_hi,
-                           alpha=0.2, color="tab:orange")
-        ax[0].plot(cmp_df.k_apf_mean, lw=1.5, ls="--", label="APF mean", color="tab:green")
-        ax[0].set_ylabel("k(t)")
-        ax[0].set_xlabel("Day")
-        ax[0].legend()
-        ax[0].set_title(f"k(t) posterior: MCMC vs APF (r={corr_k:.2f})")
-        ax[1].scatter(cmp_df.loc[m, "k_mcmc_median"], cmp_df.loc[m, "k_apf_mean"],
-                      s=12, alpha=0.6)
-        lims = [0, max(cmp_df.loc[m, "k_mcmc_median"].max(), cmp_df.loc[m, "k_apf_mean"].max()) * 1.05]
-        ax[1].plot(lims, lims, "r--", lw=1)
-        ax[1].set_xlim(lims)
-        ax[1].set_ylim(lims)
-        ax[1].set_xlabel("MCMC k(t) median")
-        ax[1].set_ylabel("APF k(t) mean")
-        ax[1].set_title("Posterior comparison")
-        fig.tight_layout()
-        fig.savefig(RES / "fig_apf_vs_mcmc.png", dpi=150)
-        plt.close(fig)
+        apf_pts.to_csv(RES / "apf_china_sparse_point_estimates.csv", index=False)
+        print("[APF] 仅输出点估计 → apf_china_sparse_point_estimates.csv "
+              "(CI 因粒子贫化不可用)", flush=True)
 
         # --- 消融
         ablation = AblationStudy(self.mcmc, self.apf)
@@ -568,12 +543,12 @@ class EpiRadarRealDataPipeline:
         report = {
             "mcmc": {"rhat_max": mcmc_res.rhat_max, "ess_min": mcmc_res.ess_min,
                      "converged": mcmc_res.converged, "k_posterior": mcmc_res.k_posterior},
-            "apf_vs_mcmc": {"pearson_k": corr_k, "rmse_k": rmse_k},
             "data_meta": bundle.meta,
+            "role": "sparse_data_discussion_case_not_primary_validation",
             "outputs": {
                 "diagnostics": str(diag_path),
                 "kt_curve": str(RES / "fig_kt_rt_chn_xbb.png"),
-                "apf_comparison": str(RES / "fig_apf_vs_mcmc.png"),
+                "apf_points": str(RES / "apf_china_sparse_point_estimates.csv"),
             },
         }
         (RES / "pipeline_v4_report.json").write_text(json.dumps(report, indent=2))

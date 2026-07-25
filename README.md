@@ -1,28 +1,30 @@
 # EpiRadar — 真实数据重做版
 
-**目标**：全部基于真实监测数据，方法与验证达到 Bull Math Biol / Epidemics 投稿标准。
+**目标**：基于公开监测数据，量化 k(t) 从汇总数据可估的边界，达到 Epidemics / BMC Medicine 投稿标准。
+
+## 快速开始
+
+```bash
+conda activate epiradar
+cd D:\epiradar_project\code
+
+# 评审修订一键流水线（推荐 --quick 验收）
+python run_revision_pipeline.py --quick
+
+# 全量模拟 20×4 场景
+python run_revision_pipeline.py
+```
 
 ## 目录
 
 ```
-data/public/     OWID / ECDC ERVISS / FluNet 等公开真实数据
-data/private/    中国流感周报、GISAID、赵老师数据（不入 git）
-data/sim/        半合成验证数据（仅作方法学对照）
-code/            核心 Python / R 代码
-docs/papers/     文献
-results/         图表与模型输出
-env/             环境配置与连通性测试
+code/            核心脚本（含 run_revision_pipeline.py）
+data/            OWID / ECDC / FluNet + china_xbb_cases.npy
+docs/            论文 v5.1 + REVISION_CHECKLIST.md
+results/         全部 CSV / 图 / JSON 产出
 ```
 
-## 环境
+## 修订状态
 
-- conda: `D:\EpiRadar`（Anaconda3 安装目录）；项目环境 `epiradar`（Python 3.11）
-- R: `D:\R\R-4.x.x`（R 4.6.1）+ RStudio
-- 激活：`D:\EpiRadar\Scripts\activate.bat epiradar`
+见 [`docs/REVISION_CHECKLIST.md`](docs/REVISION_CHECKLIST.md)
 
-## 验证标准
-
-- MCMC NUTS：Rhat < 1.01，ESS > 400，trace/rank plot 无趋势
-- PSIS-LOO-CV：elpd_diff + SE，Pareto k < 0.7
-- 统计检验：100 次独立重复，Wilcoxon p < 0.001，Cohen's d > 0.8
-- 至少 1 个真实数据集的 R(t) 与 k(t) 估计

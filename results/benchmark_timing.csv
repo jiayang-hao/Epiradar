@@ -1,0 +1,6 @@
+method,data,seconds,speedup_vs_nuts_jpn
+EAKF,Japan 35 weeks,0.007,3114.3
+APF tv-k,Japan 35 weeks,0.013,1676.9
+NUTS M3,Japan 35 weeks,21.8,1.0
+APF tv-k,China 183 days,0.078,
+NUTS M3 (PyMC),China 183 days,38.7,

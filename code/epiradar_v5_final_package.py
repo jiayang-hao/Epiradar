@@ -167,7 +167,7 @@ class PublicationFigures:
         vals = df["k_rmse_vs_baseline"].tolist()
         colors = ["green" if v == min(vals) else "steelblue" for v in vals]
         ax.barh(labels, vals, color=colors)
-        ax.set_xlabel("k(t) RMSE vs MCMC/APF baseline")
+        ax.set_xlabel("k(t) RMSE vs NUTS reference (same model)")
         ax.set_title("Ablation study — China XBB wave (8 configurations)")
         ax.axvline(min(vals), color="red", ls="--", lw=1, alpha=0.6)
         fig.tight_layout()
