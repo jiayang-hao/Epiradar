@@ -4,7 +4,8 @@
 
 ## 前置条件
 
-本机当前 **未检测到 git/gh CLI**。请在 [Git for Windows](https://git-scm.com/download/win) 安装后执行下列命令，或在 GitHub Desktop 中导入 `D:\epiradar_project`。
+- ✅ **Git for Windows 2.55** 已安装（`C:\Program Files\Git\cmd\git.exe`）
+- ⚠️ **gh CLI** 安装因网络失败（`0x80072efd`）；可手动在 github.com 建库后 `git push`，或稍后 `winget install GitHub.cli`
 
 ## 仓库内容策略
 
