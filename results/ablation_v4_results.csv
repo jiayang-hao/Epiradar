@@ -1,0 +1,9 @@
+config,method,tv_k,rhat_max,ess_min,k_rmse_vs_baseline,converged
+C1_baseline_mcmc_tv_k,mcmc,True,1.01,544.0,0.18301014496735454,False
+C2_mcmc_fixed_k,mcmc,False,1.01,886.0,8.916032335034785,False
+C3_apf_tv_k,apf,True,,,7.686510329573299,
+C4_apf_fixed_k,apf,False,,,8.228156617899296,
+C5_no_weekend_adj,apf,True,,,7.5472680306084685,
+C6_no_zero_impute,apf,True,,,9.452686477254348,
+C7_gi_mean_3d,apf,True,,,7.615433265823073,
+C8_gi_mean_7d,apf,True,,,8.397349419840463,

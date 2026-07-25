@@ -1,0 +1,28 @@
+{
+  "mcmc": {
+    "rhat_max": 1.0,
+    "ess_min": 2410.0,
+    "converged": true,
+    "k_posterior": {
+      "mean": 7.319741078026775,
+      "sd": 9.54354456311648,
+      "hdi_lo": 0.2249772391517747,
+      "hdi_hi": 33.092837024784444
+    }
+  },
+  "apf_vs_mcmc": {
+    "pearson_k": 0.07065703373006577,
+    "rmse_k": 8.099205410058744
+  },
+  "data_meta": {
+    "owid_rows": 1644,
+    "xbb_days": 183,
+    "ecdc_files": 6,
+    "flunet_rows": 186342
+  },
+  "outputs": {
+    "diagnostics": "D:\\epiradar_project\\results\\mcmc_diagnostics.png",
+    "kt_curve": "D:\\epiradar_project\\results\\fig_kt_rt_chn_xbb.png",
+    "apf_comparison": "D:\\epiradar_project\\results\\fig_apf_vs_mcmc.png"
+  }
+}

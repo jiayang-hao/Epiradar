@@ -37,5 +37,18 @@
 
 ## 四、检索中新发现的高价值真实文献（建议纳入）
 
-- Zhang Y, Britton T, Zhou X. Monitoring real-time transmission heterogeneity from incidence data. PLoS Comput Biol 18(12):e1010078, 2022 — 与 EpiRadar 核心 claim 最接近的前人工作，Discussion 中必须正面区分
-- Wardle J et al. Epidemics 42:100666, 2023 — 移动性数据缺口与流行病建模（可支撑"聚合数据信息局限"论点）
+- **Zhang Y, Britton T, Zhou X.** Monitoring real-time transmission heterogeneity from incidence data. *PLoS Comput Biol*, 2022, 18(12):e1010078 — 从发病率数据实时监测传播异质性，与 EpiRadar 核心 claim 最接近的前人工作之一，Discussion 必须正面区分
+- **Wardle J, Bhatia S, Kraemer MUG, Nouvellet P, Cori A.** Gaps in mobility data and implications for modelling epidemic spread. *Epidemics*, 2023, 42:100666 — 可支撑"聚合数据信息局限"论点（也是伪造文献 [2] 张冠李戴的真实论文）
+
+## 五、补充验证（2026-07-25 第二轮）
+
+| 引用 | 结论 | 证据 |
+|------|------|------|
+| **Ho F, Parag KV, Adam DC, Lau EHY, Cowling BJ, Tsang TK.** Accounting for the Potential of Overdispersion in Estimation of the Time-varying Reproduction Number. *Epidemiology*, 2023, 34(2):201-205 | ✅ 真实，**最接近的前人工作，必须引用并对比** | DOI: 10.1097/EDE.0000000000001563；PMID: 36722802。负二项框架同时估计 Rt 与时变 kt，应用于香港 COVID 2020-2021 汇总数据。关键实证：两波起始 kt<0.5，大聚集期间 kt 骤降至 ~0.4——可作 EpiRadar 真实数据 k(t) 估计的外部参照 |
+| **Bhatia S, Wardle J, Nash RK, Nouvellet P, Cori A.** Extending EpiEstim to estimate the transmission advantage of pathogen variants in real-time. *Epidemics*, 2023, 44:100692 | ✅ 真实，**TAI 方法学直接相关，建议引用** | 在多篇 2023-24 论文参考文献中交叉确认。Epidemics 44 卷真实存在（注意：伪造文献 [2] 声称的 "44:100666" 中卷号恰好是本卷，文章号张冠李戴） |
+| Adam DC et al. Nat Med, 2020 | ⚠️ 仍待复核原文 k 值 | 检索服务故障未独立复核；论文中 k 引用区间必须以原文为准 |
+
+**对论文的新颖性定位修正（审稿意见 #4）：**
+- Ho et al. (2023) 已是负二项框架下 Rt+kt 联合估计的发表工作（离线贝叶斯，香港数据）。
+- EpiRadar 的差异化定位应改为：① 实时/在线部署导向；② MCMC 参照下的后验近似质量评估 + 分块 K-fold 模型选择；③ 系统的可识别性模拟研究（三噪声场景）与 CI 经验覆盖率的诚实量化；④ 多国多病原真实数据验证。
+- "no existing tool enables time-varying k estimation from aggregate data" 的表述**必须删除**。

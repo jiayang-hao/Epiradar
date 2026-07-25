@@ -1,0 +1,14 @@
+dimension,value,rt_rmse_vs_base,mean_ci_width
+D1_GI_mean_days,3.0,0.0362,0.5114
+D1_GI_mean_days,5.0,0.0,0.5179
+D1_GI_mean_days,7.0,0.1113,0.5399
+D2_k_obs,5.0,0.0508,0.6522
+D2_k_obs,10.0,0.0,0.5179
+D2_k_obs,20.0,0.0546,0.4078
+D2_k_obs,50.0,0.1206,0.2929
+D3_n_ens,100,0.0282,0.501
+D3_n_ens,300,0.0,0.5179
+D3_n_ens,1000,0.0136,0.5298
+D4_inflation_sd,0.0,0.0354,0.4963
+D4_inflation_sd,0.02,0.0,0.5179
+D4_inflation_sd,0.05,0.0468,0.5442

@@ -1,0 +1,9 @@
+config,method,tv_k,weekend_adj,zero_impute,gi_mean_days,k_rmse_vs_baseline,r_mean,k_mean
+C1_baseline_tv_k,apf,True,True,True,5.0,8.1755,1.2673,2.5276
+C2_fixed_k,apf,False,True,True,5.0,8.9953,1.2969,0.9528
+C3_apf_tv_k,apf,True,True,True,5.0,8.1859,1.1279,2.5598
+C4_apf_fixed_k,apf,False,True,True,5.0,8.7123,1.4808,1.3856
+C5_no_weekend_adj,apf,True,False,True,5.0,7.5528,1.2378,2.954
+C6_no_zero_impute,apf,True,True,False,5.0,9.4558,1.906,0.3027
+C7_gi_mean_3d,apf,True,True,True,3.0,8.0295,1.2668,3.8642
+C8_gi_mean_7d,apf,True,True,True,7.0,8.1418,1.3034,2.3051

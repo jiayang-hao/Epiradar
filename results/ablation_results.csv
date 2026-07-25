@@ -1,0 +1,4 @@
+method,pearson_vs_nuts,rmse_vs_nuts
+EAKF (ours),0.846,0.168
+Naive Cori (ablation),0.837,0.222
+M3 tv-k vs M1 fixed-k (K-fold elpd_diff),,113.5
