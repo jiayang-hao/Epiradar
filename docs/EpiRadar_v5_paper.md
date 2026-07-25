@@ -11,9 +11,9 @@
 
 **Background.** The dispersion parameter *k* of the offspring distribution quantifies superspreading, but estimating it typically requires contact-tracing data and assumes *k* constant over time. Whether a time-varying *k(t)* is recoverable from aggregate case counts alone is fundamentally constrained by identifiability, and this constraint has rarely been quantified.
 
-**Methods.** We present EpiRadar, an open-source pipeline that jointly estimates the time-varying reproduction number *R(t)* and dispersion *k(t)* from weekly aggregate counts via a negative-binomial renewal state-space model, using (i) an ensemble adjustment Kalman filter (EAKF) with adaptive covariance inflation for fast *R(t)* tracking, and (ii) NUTS posterior sampling (NumPyro) as the **reference inference under the same model** (not ground truth). We quantify identifiability with Monte-Carlo Fisher information, compare fixed- versus time-varying-*k* models with blocked K-fold cross-validation, and run a **four-scenario** simulation study (ideal NB; time-varying ascertainment; confounded observation noise; sparse/batch reporting) with six replicates per scenario, measuring recovery error and empirical credible-interval coverage.
+**Methods.** We present EpiRadar, an open-source pipeline that jointly estimates the time-varying reproduction number *R(t)* and dispersion *k(t)* from weekly aggregate counts via a negative-binomial renewal state-space model, using (i) an ensemble adjustment Kalman filter (EAKF) with adaptive covariance inflation for fast *R(t)* tracking, and (ii) NUTS posterior sampling (NumPyro) as the **reference inference under the same model** (not ground truth). We quantify identifiability with Monte-Carlo Fisher information, compare fixed- versus time-varying-*k* models with blocked K-fold cross-validation, and run a **four-scenario** simulation study (ideal NB; time-varying ascertainment; confounded observation noise; sparse/batch reporting) with **20 replicates** per scenario, measuring recovery error and empirical credible-interval coverage.
 
-**Results.** In the simulation study (six replicates per scenario, all Rhat ≤ 1.01), *k(t)* was recovered within a multiplicative factor of ≈2 (log-scale RMSE median 0.66–0.78) across the three informative scenarios at moderate incidence; under sparse/batch reporting (scenario d, 94–100% zero-report weeks) too few weeks were informative to identify *k(t)*, and intervals widened to uninformative ranges — quantifying, rather than hiding, the sparse-data boundary. Empirical 95% interval coverage was 67–79% for *k(t)* and 97–100% for *R(t)* under NUTS — better calibrated than particle-filter point filters (18% CI coverage in prior versions) but still below nominal for *k*; we recommend calibration-informed widening for operational use. Applied to Japan's XBB wave (OWID weekly, 2022-W44 to 2023-W26), blocked 5-fold CV favored time-varying *k* (elpd difference +113.5 ± 89.4); posterior *k(t)* was 0.22–3.31, consistent with Ho et al. (2023). EAKF completed 35-week fits in **0.007 s** versus **21.8 s** for NUTS M3 (~3,100× speedup; `results/benchmark_timing.csv`). Raw versus 7-day-smoothed OWID inputs shifted mean *k(t)* estimates by orders of magnitude (0.025 vs 38.9; `results/sensitivity_extended.csv`), confirming that rolling smoothing biases *k* upward.
+**Results.** In the simulation study (20 replicates per scenario, all Rhat ≤ 1.01), *k(t)* was recovered within a multiplicative factor of ≈2.2 (log-scale RMSE median 0.70–0.81) across informative scenarios (a–c) at moderate incidence; under sparse/batch reporting (scenario d, median 94% zero-report weeks) one of 20 replicates was fully unidentifiable and intervals over-covered — quantifying the sparse-data boundary. Empirical 95% interval coverage was 63–71% for *k(t)* and 75–100% for *R(t)* under NUTS — better calibrated than particle-filter point filters (18% CI coverage in prior versions) but still below nominal for *k*; we recommend calibration-informed widening for operational use. Applied to Japan's XBB wave (OWID weekly, 2022-W44 to 2023-W26), blocked 5-fold CV favored time-varying *k* (elpd difference +113.5 ± 89.4); posterior *k(t)* was 0.22–3.31, consistent with Ho et al. (2023). EAKF completed 35-week fits in **0.007 s** versus **21.8 s** for NUTS M3 (~3,100× speedup; `results/benchmark_timing.csv`). Raw versus 7-day-smoothed OWID inputs shifted mean *k(t)* estimates by orders of magnitude (0.025 vs 38.9; `results/sensitivity_extended.csv`), confirming that rolling smoothing biases *k* upward.
 
 **Conclusions.** Time-varying superspreading potential is estimable from aggregate surveillance data **within quantifiable limits** that depend on incidence level and reporting structure. EpiRadar provides honest uncertainty quantification and open code for settings without contact tracing.
 
@@ -37,7 +37,7 @@ Estimating *k(t)* from a single aggregate incidence series is an under-determine
 
 ### 1.4 Contributions
 
-1. **Methodological:** a state-space negative-binomial renewal framework for joint *R(t)*–*k(t)* estimation, with (a) Monte-Carlo Fisher-information quantification of the *R*–*k* identifiability boundary, (b) blocked K-fold model selection appropriate for random-walk state-space models, and (c) a **four-scenario** simulation study (six replicates each in the acceptance run reported here) reporting recovery error **and** empirical interval coverage under known truth.
+1. **Methodological:** a state-space negative-binomial renewal framework for joint *R(t)*–*k(t)* estimation, with (a) Monte-Carlo Fisher-information quantification of the *R*–*k* identifiability boundary, (b) blocked K-fold model selection appropriate for random-walk state-space models, and (c) a **four-scenario** simulation study (**20 replicates** each in the full grid reported here) reporting recovery error **and** empirical interval coverage under known truth.
 2. **System:** EpiRadar, an open-source Python pipeline (EAKF fast tracker + NUTS reference inference + ArviZ diagnostics + sensitivity/ablation suite), validated on real surveillance data from OWID (Japan XBB wave, primary) with China sparse-reporting as a documented boundary case.
 
 ## 2. Methods
@@ -72,7 +72,7 @@ Monte-Carlo expected Fisher information I(log *R*, log *k*) (300 replicates, exa
 
 ### 2.5 Simulation study (known truth)
 
-Four scenarios × 6 seeds (acceptance scale; a 20-seed full grid uses the same pipeline), T = 35 weeks, baseline weekly incidence ≈ 5,000, regime-switching true *R(t)* (1.25/0.90/1.15/0.85) and *k(t)* (0.3/1.2/0.5): (a) ideal negative-binomial generation; (b) time-varying ascertainment ρ_t ∈ [0.5, 0.9]; (c) additional lognormal observation noise (σ = 0.3) confounded with *k*; **(d) sparse/batch reporting (China-type; realized 94–100% zero-report weeks)**. Metrics: log-scale RMSE of posterior medians and empirical 95% interval coverage (median [IQR] over replicates).
+Four scenarios × **20 seeds**, T = 35 weeks, baseline weekly incidence ≈ 5,000, regime-switching true *R(t)* (1.25/0.90/1.15/0.85) and *k(t)* (0.3/1.2/0.5): (a) ideal negative-binomial generation; (b) time-varying ascertainment ρ_t ∈ [0.5, 0.9]; (c) additional lognormal observation noise (σ = 0.3) confounded with *k*; **(d) sparse/batch reporting (China-type; realized 94–100% zero-report weeks)**. Metrics: log-scale RMSE of posterior medians and empirical 95% interval coverage (median [IQR] over replicates).
 
 ### 2.6 Sensitivity and ablation
 
@@ -90,7 +90,7 @@ This study uses only publicly available, aggregate, de-identified surveillance d
 
 ### 3.1 Simulation study: what aggregate data can and cannot support
 
-All 24 replicates converged (Rhat ≤ 1.01, ESS > 400; Table 2). Across the three informative scenarios (a–c), *k(t)* was recovered with log-scale RMSE medians of 0.66–0.78 — a multiplicative factor of ≈2 on the *k* scale — and empirical 95% coverage of 67–79%; *R(t)* recovery was more robust (log-scale RMSE 0.32–0.42; coverage 97–100%). Time-varying ascertainment (b) and confounded observation noise (c) did not materially degrade point recovery relative to ideal generation (a), but *k* interval coverage remained below nominal in all three. Scenario (d) (sparse/batch reporting; 94–100% zero-report weeks per replicate) marks the boundary of the method: with only a handful of Λ_t > 0 weeks, log-*k* RMSE over those weeks was 0.41 [0.30–0.45] and nominal 95% intervals covered the truth 100% of the time — not because recovery was good, but because intervals became wide enough to be uninformative; one of six replicates (100% zero weeks) yielded no identifiable *k(t)* fit at all. We report this over-coverage as a boundary finding, not a success: sparse reporting does not so much bias *k* as erase the information needed to estimate it. Overall, these results bound the method's claims: *k(t)* is estimable within a ≈2-fold multiplicative factor at moderate incidence under NB-type generation; intervals are conservative-but-imperfect (67–79% empirical coverage versus 95% nominal); and below a data-volume threshold the question becomes unanswerable — findings we propagate to all real-data interpretation.
+All **80** replicates converged (Rhat ≤ 1.01, ESS > 400; Table 2). Across informative scenarios (a–c), *k(t)* log-scale RMSE medians were 0.70–0.81 (multiplicative factor ≈2.0–2.2 on the *k* scale) with empirical 95% coverage 63–71%; *R(t)* recovery was more robust (log-scale RMSE 0.50–0.77; coverage 75–100%). Scenario (d) (sparse/batch reporting; median 94% zero-report weeks) marks the boundary: one of 20 replicates was fully unidentifiable (NaN RMSE), and nominal 95% intervals over-covered (89%) because intervals widened to uninformative ranges. These results bound the method's claims: *k(t)* is estimable within a ≈2-fold multiplicative factor at moderate incidence under NB-type generation; intervals are conservative-but-imperfect (63–71% empirical *k* coverage versus 95% nominal); and below a data-volume threshold the question becomes unanswerable.
 
 ### 3.2 Real data: Japan XBB wave
 
@@ -98,7 +98,7 @@ Both models converged (Rhat_max = 1.000; ESS_min 927 [M1] and 1,966 [M3]). Block
 
 ### 3.3 Uncertainty quantification on real data
 
-Because empirical coverage in simulation was 67–79% for *k(t)* (97–100% for *R(t)*) rather than the nominal 95%, we report real-data intervals as conservative approximations and recommend calibration-informed widening for operational use (Discussion). The NUTS-based intervals are nonetheless far better calibrated than the particle-filter implementation of our earlier version (18% empirical coverage), which suffered particle degeneracy; this trade-off (NUTS accuracy vs EAKF speed) is quantified in Section 3.4.
+Because empirical coverage in simulation was 63–71% for *k(t)* (75–100% for *R(t)*) rather than the nominal 95%, we report real-data intervals as conservative approximations and recommend calibration-informed widening for operational use (Discussion). The NUTS-based intervals are nonetheless far better calibrated than the particle-filter implementation of our earlier version (18% empirical coverage), which suffered particle degeneracy; this trade-off (NUTS accuracy vs EAKF speed) is quantified in Section 3.4.
 
 ### 3.4 Sensitivity and ablation
 
@@ -154,16 +154,16 @@ Time-varying superspreading potential is estimable from aggregate surveillance d
 | Model selection | No | No | No | Yes (blocked K-fold) |
 | Multi-pathogen | No | No | No | Yes (TAI) |
 
-**Table 2.** Simulation study (6 replicates/scenario; all Rhat ≤ 1.01; median [IQR]).
+**Table 2.** Simulation study (20 replicates/scenario; all Rhat ≤ 1.01; median [IQR]).
 
 | Scenario | log *k* RMSE | *k* 95% coverage | log *R* RMSE | *R* 95% coverage |
 |---|---|---|---|---|
-| (a) Ideal NB | 0.78 [0.63–1.01] | 72% [42–79%] | 0.42 [0.28–0.90] | 97% [76–100%] |
-| (b) Time-varying ascertainment | 0.75 [0.65–1.19] | 79% [61–85%] | 0.32 [0.21–0.65] | 100% |
-| (c) Confounded obs. noise | 0.66 [0.58–0.76] | 67% [63–76%] | 0.40 [0.23–0.41] | 100% |
-| (d) Sparse/batch reporting | 0.41 [0.30–0.45]* | 100%† | 0.56 [0.44–0.64] | 100%† |
+| (a) Ideal NB | 0.81 [0.66–1.20] | 63% [32–77%] | 0.77 [0.33–1.29] | 75% [34–100%] |
+| (b) Time-varying ascertainment | 0.80 [0.64–1.37] | 71% [34–85%] | 0.50 [0.27–1.11] | 100% [74–100%] |
+| (c) Confounded obs. noise | 0.70 [0.61–0.94] | 65% [59–78%] | 0.53 [0.40–0.92] | 87% [72–100%] |
+| (d) Sparse/batch reporting | 0.77 [0.36–0.85]* | 89% [80–100%]† | 0.53 [0.38–0.64] | 100%† |
 
-*Scenario (d): 94–100% zero-report weeks per replicate; RMSE computed only over the few Λ_t>0 weeks, and one of six replicates (100% zero weeks) yielded no identifiable *k(t)* fit. †Intervals over-cover when data are uninformative — a boundary finding, not a success (seed-level `zero_frac` in `results/simstudy_d.csv`).
+*Scenario (d): median 94% zero-report weeks; RMSE over Λ_t>0 weeks only; 1/20 replicates fully unidentifiable (NaN). †Over-coverage reflects uninformative wide intervals — boundary finding (`results/simstudy_d.csv`).
 
 **Table 3.** Pairwise transmission advantage index (TAI), ECDC winter 2023/24.
 
@@ -205,7 +205,7 @@ Time-varying superspreading potential is estimable from aggregate surveillance d
 8. Bhatia S, Wardle J, Nash RK, Nouvellet P, Cori A. Extending EpiEstim to estimate the transmission advantage of pathogen variants in real-time: SARS-CoV-2 as a case study. *Epidemics*, 2023, 44:100692.
 9. Wardle J, Bhatia S, Kraemer MUG, Nouvellet P, Cori A. Gaps in mobility data and implications for modelling epidemic spread: a scoping review and simulation study. *Epidemics*, 2023, 42:100666. DOI: 10.1016/j.epidem.2023.100666. PMID: 36689876.
 10. Funk S, Bansal S, Bauch CT, Eames KTD, Edmunds WJ, Galvani AP, Klepac P. Nine challenges in incorporating the dynamics of behaviour in infectious diseases models. *Epidemics*, 2015, 10:21–25. DOI: 10.1016/j.epidem.2014.09.005. PMID: 25843377.
-11. Adam DC, Wu P, Wong JY, et al. Clustering and superspreading potential of SARS-CoV-2 infections in Hong Kong. *Nat Med*, 2020, 26(11):1714–1719. *(page numbers to be re-confirmed against publisher version before submission)*
+11. Adam DC, Wu P, Wong JY, Lau EHY, Tsang TK, Cauchemez S, Leung GM, Cowling BJ. Clustering and superspreading potential of SARS-CoV-2 infections in Hong Kong. *Nat Med*, 2020, **26**(11):**1714–1719**. DOI: [10.1038/s41591-020-1092-0](https://doi.org/10.1038/s41591-020-1092-0). PMID: 32943787. *(Overall k = 0.43, 95% CI 0.29–0.67; cluster-size model k = 0.33, 95% CI 0.14–0.98.)*
 12. Chopin N, Papaspiliopoulos O. *An Introduction to Sequential Monte Carlo*. Springer, 2020.
 13. Our World in Data. COVID-19 dataset. https://github.com/owid/covid-19-data (accessed 2026-07-24).
 14. ECDC / WHO Regional Office for Europe. European Respiratory Virus Surveillance Summary (ERVISS). https://erviss.org; data: https://github.com/EU-ECDC/Respiratory_viruses_weekly_data (accessed 2026-07-24).

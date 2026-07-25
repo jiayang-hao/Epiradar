@@ -21,7 +21,7 @@
 
 | # | 引用 | 结论 | 备注 |
 |---|------|------|------|
-| 13 | Adam DC et al. Nat Med, 2020, 26(11):1714 | ⚠️ 待复核 | 该论文真实存在且非常知名（香港 COVID 聚集与超传播），但本轮检索服务两次返回 404 未能独立复核卷期页码与 **k 的具体估计值**。论文中 k=0.1-0.5 的引用区间必须用原文数字替换，投稿前必查 |
+| 13 | Adam DC et al. Nat Med, 2020, 26(11):1714–1719 | ✅ **已复核（2026-07-25）** | DOI: [10.1038/s41591-020-1092-0](https://doi.org/10.1038/s41591-020-1092-0)；PMID: 32943787。Vol. 26, pp. **1714–1719**（November 2020）。原文 k 估计：**k = 0.43 (95% CI 0.29–0.67)** 来自 observed offspring distribution；cluster size model **k = 0.33 (95% CI 0.14–0.98)**。论文中引用应写 0.33–0.43 或 cluster-model 0.33，**勿写未证实的 k=0.1–0.5 区间** |
 | 8' | Cori A et al. Am J Epidemiol, 2013, 178(9):1505 | ✅ 高置信 | EpiEstim 经典文献，广泛可考，投稿前复核 |
 | 9' | Anderson JL. Mon Wea Rev, 2001, 129(12):2884 | ✅ 高置信 | EAKF 原始文献，广泛可考 |
 | 4' | Wolfe MK et al. ES&T Lett, 2022, 9(8):687 | ⚠️ 待复核 | 污水监测引用，投稿前复核 |
@@ -46,7 +46,7 @@
 |------|------|------|
 | **Ho F, Parag KV, Adam DC, Lau EHY, Cowling BJ, Tsang TK.** Accounting for the Potential of Overdispersion in Estimation of the Time-varying Reproduction Number. *Epidemiology*, 2023, 34(2):201-205 | ✅ 真实，**最接近的前人工作，必须引用并对比** | DOI: 10.1097/EDE.0000000000001563；PMID: 36722802。负二项框架同时估计 Rt 与时变 kt，应用于香港 COVID 2020-2021 汇总数据。关键实证：两波起始 kt<0.5，大聚集期间 kt 骤降至 ~0.4——可作 EpiRadar 真实数据 k(t) 估计的外部参照 |
 | **Bhatia S, Wardle J, Nash RK, Nouvellet P, Cori A.** Extending EpiEstim to estimate the transmission advantage of pathogen variants in real-time. *Epidemics*, 2023, 44:100692 | ✅ 真实，**TAI 方法学直接相关，建议引用** | 在多篇 2023-24 论文参考文献中交叉确认。Epidemics 44 卷真实存在（注意：伪造文献 [2] 声称的 "44:100666" 中卷号恰好是本卷，文章号张冠李戴） |
-| Adam DC et al. Nat Med, 2020 | ⚠️ 仍待复核原文 k 值 | 检索服务故障未独立复核；论文中 k 引用区间必须以原文为准 |
+| Adam DC et al. Nat Med, 2020 | ✅ 已复核 | DOI 10.1038/s41591-020-1092-0；PMID 32943787；pp. 1714–1719。k = 0.43 (0.29–0.67) 或 cluster model k = 0.33 (0.14–0.98) |
 
 **对论文的新颖性定位修正（审稿意见 #4）：**
 - Ho et al. (2023) 已是负二项框架下 Rt+kt 联合估计的发表工作（离线贝叶斯，香港数据）。

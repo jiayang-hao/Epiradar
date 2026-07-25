@@ -15,7 +15,7 @@ We submit our manuscript "EpiRadar: Time-Varying Superspreading Potential from A
 
 **Why we believe it fits the journal and its readership.** Three contributions distinguish this work:
 
-1. **Honest validation under known truth.** We run a four-scenario simulation study (ideal negative-binomial generation; time-varying ascertainment; confounded observation noise; sparse/batch reporting) and report not only recovery error but *empirical credible-interval coverage*: 67–79% for *k(t)* and 97–100% for *R(t)* against a 95% nominal level. The sparse-reporting scenario — motivated by real 86% zero-report surveillance series — shows the method's failure mode transparently: intervals become uninformative rather than wrong. We believe this calibration-first reporting should be the evidentiary standard for methods of this kind, and we propagate it into all real-data interpretation.
+1. **Honest validation under known truth.** We run a four-scenario simulation study (20 replicates each; ideal negative-binomial generation; time-varying ascertainment; confounded observation noise; sparse/batch reporting) and report not only recovery error but *empirical credible-interval coverage*: 63–71% for *k(t)* and 75–100% for *R(t)* in informative scenarios (a–c) against a 95% nominal level. The sparse-reporting scenario — motivated by real 86% zero-report surveillance series — shows the method's failure mode transparently: intervals become uninformative (89% *k* coverage) rather than wrong. We believe this calibration-first reporting should be the evidentiary standard for methods of this kind, and we propagate it into all real-data interpretation.
 
 2. **A concrete advance over the closest prior work.** Ho et al. (*Epidemiology* 2023) demonstrated offline joint *R(t)*–*k(t)* estimation from aggregate Hong Kong data. EpiRadar adds (i) real-time capability via an ensemble adjustment Kalman filter with adaptive covariance inflation (0.007 s per 35-week fit, ~3,100× faster than our NUTS reference under the same model), (ii) Monte-Carlo Fisher-information quantification showing the *R*–*k* problem is near-orthogonal at high incidence — identifiability is a function of data volume, not a categorical barrier — and (iii) blocked K-fold model selection that avoids the known degeneracy of PSIS-LOO in random-walk state-space models.
 
@@ -35,7 +35,7 @@ School of Public Health, Tianjin Medical University, Tianjin 300070, China
 ---
 
 *Notes for authors (delete before submission):*
-- [ ] Update the two runtime/coverage numbers if the full 20×4 simulation grid changes them materially before submission.
-- [ ] Confirm Adam et al. *Nat Med* 2020 page numbers (reference 11) — flagged in `results/literature_verification.md`.
+- [x] Full 20×4 simulation grid completed; numbers aligned with `simulation_summary.csv`.
+- [x] Adam et al. *Nat Med* 2020 verified (DOI 10.1038/s41591-020-1092-0; pp. 1714–1719).
 - [ ] Insert suggested reviewers if the journal requires them (consider: researchers in renewal-equation estimation, SMC methods for epidemics, and ECDC-affiliated surveillance modellers).
 - [ ] If submitting to *BMC Medicine* instead, reframe paragraph 3 point 3 toward clinical/public-health decision impact and add a "Declarations" section per BMC format.

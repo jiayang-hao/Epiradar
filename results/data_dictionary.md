@@ -14,7 +14,7 @@ Provenance: `code/aggregate_simulation.py` from `simstudy_{a-d}.csv`.
 | Column | Type | Meaning |
 |---|---|---|
 | `scenario` | str {a,b,c,d} | a: ideal NB; b: time-varying ascertainment ρ∈[0.5,0.9]; c: confounded lognormal obs. noise σ=0.3; d: sparse/batch reporting |
-| `n` | int | replicates entering the summary (6 in the acceptance run; 20 after the full grid) |
+| `n` | int | replicates entering the summary (**20** in the full grid) |
 | `logk_rmse_median` / `_iqr` | float / str | log-scale RMSE of posterior-median k(t) vs truth |
 | `k_ci95_coverage_median` / `_iqr` | float / str | empirical coverage of nominal 95% k(t) intervals |
 | `logr_rmse_median` / `_iqr` | float / str | same for R(t) |

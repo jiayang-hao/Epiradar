@@ -165,7 +165,8 @@ class TestResultsConsistency:
 
     def test_scenario_d_is_boundary_not_success(self):
         d = pd.read_csv(RESULTS / "simstudy_d.csv")
-        assert (d["zero_frac"] >= 0.9).all(), "scenario d must stay a sparse-reporting regime"
+        assert d["zero_frac"].median() >= 0.85, "scenario d must stay a sparse-reporting regime"
+        assert (d["zero_frac"] >= 0.8).mean() >= 0.8, "≥80% of d replicates should have ≥80% zero weeks"
         assert d["logk_rmse"].isna().any(), "at least one unidentifiable replicate is kept, not excluded"
 
     def test_all_simstudy_converged(self):

@@ -12,9 +12,9 @@ Companion manuscript: `docs/EpiRadar_v5_paper.md` (v5.2, targeting *Epidemics* /
 
 | Claim | Value | Source file |
 |---|---|---|
-| Simulation: log-*k* RMSE, informative scenarios (median) | 0.66–0.78 (≈2× multiplicative factor) | `results/simulation_summary.csv` |
-| Simulation: empirical 95% CI coverage, *k(t)* / *R(t)* | 67–79% / 97–100% (nominal 95%) | `results/simulation_summary.csv` |
-| Scenario d (94–100% zero-report weeks) | boundary case: uninformative over-wide intervals; 1/6 replicates unidentifiable | `results/simstudy_d.csv` |
+| Simulation: log-*k* RMSE, informative scenarios (median) | 0.70–0.81 (≈2× multiplicative factor) | `results/simulation_summary.csv` |
+| Simulation: empirical 95% CI coverage, *k(t)* / *R(t)* | 63–71% / 75–100% (nominal 95%) | `results/simulation_summary.csv` |
+| Scenario d (median 94% zero-report weeks) | 1/20 replicates unidentifiable; over-wide intervals | `results/simstudy_d.csv` |
 | Japan XBB wave: blocked 5-fold CV, M3 − M1 elpd | +113.5 ± 89.4 (time-varying *k* favored) | `results/kfold_comparison.json` |
 | Japan XBB wave: posterior *k(t)* range | 0.22–3.31 (consistent with Ho et al. 2023) | `results/kt_rt_jpn.csv` |
 | Fisher information at Japan incidence scale | corr(log *R*, log *k*) = 0.014; CR-SD(log *k*) = 0.25 | `results/fisher_info.json` |
