@@ -3,7 +3,7 @@
 **Authors:** Jiayang Hao, Shi Zhao
 **Affiliation:** School of Public Health, Tianjin Medical University, Tianjin 300070, China
 **Corresponding author:** zhao.shi@tmu.edu.cn
-**Manuscript type:** Methodology ｜ **Draft:** v5.2 (2026-07-25) — post-review revision
+**Manuscript type:** Methodology ｜ **Draft:** v5.3 (2026-07-26) — full 20×4 simulation grid
 
 ---
 
@@ -112,7 +112,7 @@ Brief illustrative analysis only (Table 3; Figure 5). Rankings are consistent wi
 
 ### 4.1 What this study establishes
 
-First, the estimability of time-varying *k(t)* from aggregate counts is not a yes/no question but a quantifiable frontier: Fisher information shows the *R*–*k* problem is near-orthogonal at high incidence, while our simulation study maps recovery error and interval calibration at moderate incidence across four reporting regimes, including the sparse-reporting setting in which the question becomes unanswerable. Second, blocked K-fold validation favored time-varying *k* on real data — evidence that *k(t)* variation carries predictive signal beyond noise. Third, honest calibration reporting (67–79% empirical coverage for *k*, 97–100% for *R*, versus 95% nominal) replaces the inflated nominal claims common in this literature.
+First, the estimability of time-varying *k(t)* from aggregate counts is not a yes/no question but a quantifiable frontier: Fisher information shows the *R*–*k* problem is near-orthogonal at high incidence, while our simulation study maps recovery error and interval calibration at moderate incidence across four reporting regimes, including the sparse-reporting setting in which the question becomes unanswerable. Second, blocked K-fold validation favored time-varying *k* on real data — evidence that *k(t)* variation carries predictive signal beyond noise. Third, honest calibration reporting (63–71% empirical coverage for *k*, 75–100% for *R*, versus 95% nominal) replaces the inflated nominal claims common in this literature.
 
 ### 4.2 Relation to prior work
 
@@ -121,7 +121,7 @@ Ho et al. [2] established the feasibility of joint *R(t)*–*k(t)* estimation of
 ### 4.3 Limitations
 
 1. **Identifiability boundary:** at low incidence or high zero-inflation (e.g., OWID China, 86% zero-report weeks), *k(t)* estimates degrade; our claims are restricted to moderate-to-high-count settings under negative-binomial-type generation.
-2. **Interval calibration:** empirical coverage for *k(t)* (67–79% in informative scenarios) remains below nominal 95%, and under sparse reporting intervals swing to uninformative over-coverage; Rao-Blackwellized or tempered sequential methods may close this gap.
+2. **Interval calibration:** empirical coverage for *k(t)* (63–71% in informative scenarios) remains below nominal 95%, and under sparse reporting intervals swing to uninformative over-coverage; Rao-Blackwellized or tempered sequential methods may close this gap.
 3. **Weekly aggregation:** chosen to protect the variance structure, but sacrifices sub-weekly resolution.
 4. **Proxy incidence** for the multi-pathogen analysis (positivity × tests) is not true incidence; TAI rankings, not magnitudes, should be interpreted.
 5. Single-wave, single-country primary validation; multi-country *k(t)* replication is the next step.
