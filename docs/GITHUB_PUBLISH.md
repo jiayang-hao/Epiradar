@@ -1,12 +1,12 @@
 # GitHub 发布指南
 
-目标仓库：`https://github.com/HaoJiayang/EpiRadar`（论文 §2.8 / Cover letter 已预留）
+目标仓库：`https://github.com/jiayang-hao/EpiRadar`（论文 §2.8 / Cover letter 已预留）
 
 ## 前置条件
 
 - ✅ **Git for Windows 2.55** 已安装（`C:\Program Files\Git\cmd\git.exe`）
 - ✅ **本地提交就绪**：`7de56e8`（全量 20×4）+ `891e157`（发布文档）
-- ✅ **remote 已配置**：`origin → https://github.com/HaoJiayang/EpiRadar.git`
+- ✅ **remote 已配置**：`origin → https://github.com/jiayang-hao/EpiRadar.git`
 - ⚠️ **远程仓库尚未创建**（访问返回 404）；需先在 github.com 建空库
 - ⚠️ **Cursor Agent 终端无法直连 github.com:443**；请在本机 PowerShell / GitHub Desktop 中执行推送
 

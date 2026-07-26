@@ -15,7 +15,7 @@ if (-not $git) {
     Write-Error "Git not found. Install from https://git-scm.com/download/win then retry."
 }
 
-$remote = "https://github.com/HaoJiayang/EpiRadar.git"
+$remote = "https://github.com/jiayang-hao/EpiRadar.git"
 
 Write-Host "=== EpiRadar GitHub publish ===" -ForegroundColor Cyan
 & $git status -sb
@@ -33,4 +33,4 @@ if ($existing -notcontains "origin") {
 Write-Host "`nPushing master..."
 & $git push -u origin master
 
-Write-Host "`nDone. Verify: https://github.com/HaoJiayang/EpiRadar" -ForegroundColor Green
+Write-Host "`nDone. Verify: https://github.com/jiayang-hao/EpiRadar" -ForegroundColor Green
