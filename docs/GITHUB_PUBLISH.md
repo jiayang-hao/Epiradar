@@ -5,7 +5,10 @@
 ## 前置条件
 
 - ✅ **Git for Windows 2.55** 已安装（`C:\Program Files\Git\cmd\git.exe`）
-- ⚠️ **gh CLI** 安装因网络失败（`0x80072efd`）；可手动在 github.com 建库后 `git push`，或稍后 `winget install GitHub.cli`
+- ✅ **本地提交就绪**：`7de56e8`（全量 20×4）+ `891e157`（发布文档）
+- ✅ **remote 已配置**：`origin → https://github.com/HaoJiayang/EpiRadar.git`
+- ⚠️ **远程仓库尚未创建**（访问返回 404）；需先在 github.com 建空库
+- ⚠️ **Cursor Agent 终端无法直连 github.com:443**；请在本机 PowerShell / GitHub Desktop 中执行推送
 
 ## 仓库内容策略
 
@@ -39,11 +42,11 @@ git push -u origin master
 
 ## 发布前检查清单
 
-- [ ] `pytest` → 29/29 通过
-- [ ] `python code/run_revision_pipeline.py --skip-sim` 通过（或全量已完成）
-- [ ] `results/simulation_summary.csv` 中 `n=20` 每场景
-- [ ] README 中 GitHub URL 可访问
-- [ ] Cover letter 中 repo URL 与 README 一致
+- [x] `pytest` → 29/29 通过
+- [x] 全量 20×4 已完成（`simulation_summary.csv` n=20/场景）
+- [ ] 在 github.com 创建空仓库 `HaoJiayang/EpiRadar`
+- [ ] 本机执行 `powershell -ExecutionPolicy Bypass -File scripts/publish_github.ps1`
+- [ ] README / Cover letter 中 repo URL 可访问
 
 ## 无 gh CLI 时的替代方案
 

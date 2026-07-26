@@ -1,5 +1,6 @@
-# Push EpiRadar to GitHub (run after installing Git for Windows)
+# Push EpiRadar to GitHub
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/publish_github.ps1
+# Prerequisite: create empty repo at https://github.com/new → HaoJiayang/EpiRadar
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
@@ -14,20 +15,22 @@ if (-not $git) {
     Write-Error "Git not found. Install from https://git-scm.com/download/win then retry."
 }
 
+$remote = "https://github.com/HaoJiayang/EpiRadar.git"
+
+Write-Host "=== EpiRadar GitHub publish ===" -ForegroundColor Cyan
 & $git status -sb
-Write-Host "`nStaging publishable files (raw data excluded by .gitignore)..."
-& $git add README.md LICENSE requirements.txt pyproject.toml tests/ docs/ code/ results/ data/public/processed/ env/ .gitignore
-& $git status -sb
+& $git log -2 --oneline
 
-$msg = @"
-Release: full 20x4 simulation + reproducibility package
+$existing = & $git remote 2>$null
+if ($existing -notcontains "origin") {
+    & $git remote add origin $remote
+    Write-Host "Added remote origin -> $remote"
+} else {
+    & $git remote set-url origin $remote
+    Write-Host "Remote origin -> $remote"
+}
 
-- simulation_summary.csv: 20 replicates x 4 scenarios
-- benchmark_timing.csv, sensitivity_extended.csv
-- pytest 29/29; data_dictionary.md; v5.2 paper numbers aligned
-"@
+Write-Host "`nPushing master..."
+& $git push -u origin master
 
-& $git commit -m $msg
-Write-Host "`nNext: create repo at https://github.com/new (HaoJiayang/EpiRadar)"
-Write-Host "Then: git remote add origin https://github.com/HaoJiayang/EpiRadar.git"
-Write-Host "      git push -u origin master"
+Write-Host "`nDone. Verify: https://github.com/HaoJiayang/EpiRadar" -ForegroundColor Green
