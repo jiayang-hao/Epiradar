@@ -21,7 +21,7 @@ We submit our manuscript "EpiRadar: Time-Varying Superspreading Potential from A
 
 3. **Deployability where it is most needed.** The pipeline requires only aggregate weekly counts — no contact tracing, no individual-level data governance — and runs on a commodity server. We validate on Japan's XBB wave (OWID; blocked 5-fold CV favors time-varying *k*, elpd difference +113.5 ± 89.4; posterior *k(t)* 0.22–3.31, consistent with Ho et al.'s Hong Kong estimates) and document the sparse-data boundary with the China series rather than silently dropping it.
 
-**Reporting and reproducibility.** The simulation-study reporting follows ISPOR-SDM good-practice guidelines. Every number in the Results traces to a committed output file, and the full codebase with reproducible seeds will be made public at https://github.com/HaoJiayang/EpiRadar upon submission. The study uses only publicly available, aggregate, de-identified surveillance data (OWID, ECDC/WHO-Europe ERVISS, WHO FluNet); no ethics approval was required.
+**Reporting and reproducibility.** The simulation-study reporting follows ISPOR-SDM good-practice guidelines. Every number in the Results traces to a committed output file, and the full codebase with reproducible seeds will be made public at https://github.com/jiayang-hao/EpiRadar upon submission. The study uses only publicly available, aggregate, de-identified surveillance data (OWID, ECDC/WHO-Europe ERVISS, WHO FluNet); no ethics approval was required.
 
 **Declarations.** The authors declare no competing interests. This manuscript is original, has not been published previously, and is not under consideration elsewhere. All references were independently verified against publisher records.
 

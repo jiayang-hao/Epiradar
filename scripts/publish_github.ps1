@@ -1,6 +1,6 @@
 # Push EpiRadar to GitHub
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/publish_github.ps1
-# Prerequisite: create empty repo at https://github.com/new → HaoJiayang/EpiRadar
+# Prerequisite: create empty repo at https://github.com/new → jiayang-hao/EpiRadar
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)

@@ -84,7 +84,7 @@ Pathogen-specific EAKF *R(t)* from ECDC sentinel positivity × tests; pairwise T
 
 ### 2.8 Ethics and reporting
 
-This study uses only publicly available, aggregate, de-identified surveillance data (OWID, ECDC, WHO). No individual-level data were accessed; ethics approval was not required. The simulation-study reporting follows ISPOR-SDM good-practice guidelines for modeling studies. Code and reproducible seeds: https://github.com/HaoJiayang/EpiRadar (to be made public upon submission).
+This study uses only publicly available, aggregate, de-identified surveillance data (OWID, ECDC, WHO). No individual-level data were accessed; ethics approval was not required. The simulation-study reporting follows ISPOR-SDM good-practice guidelines for modeling studies. Code and reproducible seeds: https://github.com/jiayang-hao/EpiRadar (to be made public upon submission).
 
 ## 3. Results
 

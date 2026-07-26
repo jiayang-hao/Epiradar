@@ -45,7 +45,7 @@ dependencies = [
 dev = ["pytest>=8.0"]
 
 [project.urls]
-Repository = "https://github.com/HaoJiayang/EpiRadar"
+Repository = "https://github.com/jiayang-hao/EpiRadar"
 
 [tool.setuptools]
 # Analysis scripts live in code/ and are run directly; nothing is packaged as an importable wheel.
