@@ -203,6 +203,21 @@ class TestResultsConsistency:
         assert 2.5 < kt["k_median"].max() < 4.0   # paper: 3.31
         assert kt["r_median"].between(0.5, 1.3).all()
 
+    def test_fisher_grid_near_orthogonality(self):
+        """v5.6 Figure S4 claims: |rho| < 0.05 everywhere; CR SD(log k) ~0.19-0.25."""
+        g = pd.read_csv(RESULTS / "fisher_grid.csv")
+        assert len(g) == 30, "grid should be 6 incidence x 5 k points"
+        assert g["logR_logk_correlation"].abs().max() < 0.05
+        assert g["sd_logk_marginal"].between(0.15, 0.30).all()
+
+    def test_ho_baseline_comparison(self):
+        """v5.6 Supp S1: calibration factor ~1.4-1.5; gate suppresses only few weeks."""
+        hb = pd.read_csv(RESULTS / "ho_baseline_comparison.csv")
+        full = hb[hb.configuration.str.contains("EpiRadar full")].iloc[0]
+        assert 1.3 < full["calibration_factor"] < 1.6
+        assert full["weeks_gate_suppressed"] <= 6
+        assert full["weeks_total"] == 35
+
 
 # ------------------------------------------------- slow: live NUTS integration
 @pytest.mark.slow

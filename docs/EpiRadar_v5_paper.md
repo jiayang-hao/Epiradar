@@ -1,23 +1,23 @@
 # EpiRadar: Time-Varying Superspreading Potential from Aggregate Surveillance Data — Identifiability Limits and Real-Data Validation
 
-**Authors:** Jiayang Hao, Shi Zhao
-**Affiliation:** School of Public Health, Tianjin Medical University, Tianjin 300070, China
-**Corresponding author:** zhao.shi@tmu.edu.cn
-**Manuscript type:** Methodology ｜ **Draft:** v5.4 (2026-07-29) — Ho differentiation & advisor feedback
+**Authors:** Jiayang Hao¹, Shi Zhao¹,*  
+**Affiliation:** ¹School of Public Health, Tianjin Medical University, Tianjin 300070, China  
+**Corresponding author:** zhao.shi@tmu.edu.cn  
+**Manuscript type:** Methodology ｜ **Draft:** v5.6 (2026-07-29) — Ho differentiation explicit; Fisher grid; Q1–Q3 narrative
 
 ---
 
 ## Abstract
 
-**Background.** The dispersion parameter *k* of the offspring distribution quantifies superspreading, but estimating it typically requires contact-tracing data and assumes *k* constant over time. Whether a time-varying *k(t)* is recoverable from aggregate case counts alone is fundamentally constrained by identifiability, and this constraint has rarely been quantified.
+**Background.** Ho et al. (2023) showed that overdispersion-aware negative-binomial models can improve **time-varying *R(t)* estimation** from aggregate counts, with *k(t)* entering as a supporting parameter. Whether *k(t)* can be **monitored independently**, and **when such estimates are trustworthy**, remains unresolved.
 
-**Methods.** We present EpiRadar, an open-source pipeline that jointly estimates the time-varying reproduction number *R(t)* and dispersion *k(t)* from weekly aggregate counts via a negative-binomial renewal state-space model, using (i) an ensemble adjustment Kalman filter (EAKF) with adaptive covariance inflation for fast *R(t)* tracking, and (ii) NUTS posterior sampling (NumPyro) as the **reference inference under the same model** (not ground truth). We quantify identifiability with Monte-Carlo Fisher information, compare fixed- versus time-varying-*k* models with blocked K-fold cross-validation, and run a **four-scenario** simulation study (ideal NB; time-varying ascertainment; confounded observation noise; sparse/batch reporting) with **20 replicates** per scenario, measuring recovery error and empirical credible-interval coverage.
+**Methods.** EpiRadar treats *k(t)* as an independent surveillance target under a NB renewal state-space model. NUTS (NumPyro) provides reference *k(t)* posteriors; an EAKF enables online *R(t)* tracking. We grid Monte-Carlo Fisher information over incidence and *k*, run a four-scenario known-truth simulation (20 replicates each), audit empirical interval coverage, and apply an identifiability gate plus calibration-informed widening (~**1.4×** for *k*).
 
-**Results.** In the simulation study (20 replicates per scenario, all Rhat ≤ 1.01), *k(t)* was recovered within a multiplicative factor of ≈2.2 (log-scale RMSE median 0.70–0.81) across informative scenarios (a–c) at moderate incidence; under sparse/batch reporting (scenario d, median 94% zero-report weeks) one of 20 replicates was fully unidentifiable and intervals over-covered — quantifying the sparse-data boundary. Empirical 95% interval coverage was 63–71% for *k(t)* and 75–100% for *R(t)* under NUTS — better calibrated than particle-filter point filters (18% CI coverage in prior versions) but still below nominal for *k*; we recommend calibration-informed widening for operational use. Applied to Japan's XBB wave (OWID weekly, 2022-W44 to 2023-W26), blocked 5-fold CV favored time-varying *k* (elpd difference +113.5 ± 89.4, though with substantial uncertainty); posterior *k(t)* was 0.22–3.31, consistent with Ho et al. (2023). EAKF completed 35-week fits in **0.007 s** versus **21.8 s** for NUTS M3 (~3,100× speedup; `results/benchmark_timing.csv`). Raw versus 7-day-smoothed OWID inputs shifted mean *k(t)* estimates by orders of magnitude (0.025 vs 38.9; `results/sensitivity_extended.csv`), confirming that rolling smoothing biases *k* upward.
+**Results.** **Q1 (Recoverability):** log-*k* RMSE medians 0.70–0.81 (≈2× multiplicative error) in informative scenarios; Fisher grid shows near-orthogonal log *R*–log *k* at Japan-scale incidence (ρ = 0.014). **Q2 (Boundary):** sparse/batch reporting (94% zero weeks) left 1/20 replicates unidentifiable; *k* coverage 63–71% (nominal 95%) → operational **1.4× calibration**. **Q3 (Deployment):** Japan *k(t)* 0.22–3.31, externally consistent with Ho et al.; EAKF 0.007 s vs NUTS 21.8 s; 7-day smoothing inflated mean *k* **1560×** (0.025→38.9).
 
-**Conclusions.** Time-varying superspreading potential is estimable from aggregate surveillance data **within quantifiable limits** that depend on incidence level and reporting structure. Treating *k(t)* as an independent monitoring object — not merely as an adjunct to *R(t)* estimation — EpiRadar provides honest uncertainty quantification and open code for settings without contact tracing.
+**Conclusions.** The advance over Ho et al. is not re-establishing feasibility but an **audited monitoring standard** — known-truth calibration, Fisher boundaries, identifiability gating — for aggregate-data superspreading claims.
 
-**Keywords:** superspreading; dispersion parameter; time-varying estimation; state-space model; NUTS; negative binomial; multi-pathogen surveillance; identifiability
+**Keywords:** superspreading; dispersion parameter; identifiability; calibration; aggregate surveillance; reproduction number
 
 ---
 
@@ -25,197 +25,197 @@
 
 ### 1.1 Problem
 
-During winter respiratory seasons, public-health agencies must often act on aggregate surveillance counts — weekly, sometimes sparse — rather than individual-level contact tracing. Superspreading — captured by the dispersion parameter *k* of the offspring distribution [16], with small *k* indicating high heterogeneity — shapes outbreak dynamics, extinction risk, and the effectiveness of targeted interventions.
+Public-health agencies often receive **weekly aggregate case counts** without contact-tracing infrastructure. Superspreading — quantified by the offspring dispersion *k* [9] (small *k* → high heterogeneity) — governs cluster risk and the payoff to targeted control. Recovery of *k(t)* from a single incidence series is constrained by identifiability; this paper makes that constraint the central object of study.
 
-### 1.2 Limitations of existing frameworks
+### 1.2 Prior work
 
-The modelSSE R package [1] characterizes superspreading from contact-tracing data but assumes *k* constant and requires individual-level secondary-case counts. Ho et al. (2023) [2] established the feasibility of joint *R(t)*–*k(t)* estimation from aggregate data in an offline Bayesian negative-binomial framework — where *k(t)* enters to improve *R(t)* estimation — validated by simulation against a Poisson baseline. EpiRadar treats *k(t)* instead as an **independent monitoring object** and extends that foundation in four directions: (i) real-time online inference (EAKF); (ii) formal identifiability quantification (Monte-Carlo Fisher information); (iii) empirical interval-calibration auditing under known truth; and (iv) characterization of the sparse-reporting boundary at which the question becomes unanswerable (Table 1). Zhang et al. (2022) [3] monitor transmission heterogeneity from incidence data in a related framework. EpiEstim [4] estimates *R(t)* but not dispersion.
+**Individual-level tools.** The **modelSSE** R package [1] (Zhao et al., *Bull Math Biol* 2025, software paper) characterizes superspreading from **contact-tracing data** with constant *k*. Its authors note time-varying *k* and aggregate-data settings as future directions.
 
-### 1.3 The key challenge: identifiability
+**Aggregate joint estimation.** **Ho et al. (2023)** [2] — title: *Accounting for the Potential of Overdispersion in Estimation of the Time-varying Reproduction Number* — established offline Bayesian joint *R(t)*–*k(t)* estimation under a NB framework, with *k(t)* serving **primarily to improve *R(t)* accuracy**, validated by **NB vs Poisson simulation comparison**. Zhang et al. (2022) [3] monitor transmission heterogeneity from incidence. EpiEstim [4] estimates *R(t)* only.
 
-Estimating *k(t)* from a single aggregate incidence series is an under-determined inverse problem: overdispersion in observed counts arises not only from transmission heterogeneity but also from reporting fluctuations, testing variation, and batch reporting. Two inference methods applied to the same mis-specified observation model can converge together to a wrong value; validation must therefore use known-truth simulation, not merely cross-method agreement. This paper makes that identifiability constraint the central object of study rather than a footnote.
+**EpiRadar's gap.** Ho et al. did not quantify sparse-reporting failure, audit empirical interval coverage under known truth, provide online inference, or characterize preprocessing bias on *k(t)*. EpiRadar treats *k(t)* as an **independent monitoring object** and supplies an evidentiary standard for when to trust it (Table 1; Table 1A).
+
+### 1.3 Three questions (manuscript spine)
+
+- **Q1:** Is *k(t)* recoverable from aggregate data, and with what precision? → Fisher grid + simulation (a–c) + Japan
+- **Q2:** Where does estimation fail, and are intervals honest? → simulation (d) + calibration (~1.4×)
+- **Q3:** What operational value follows? → EAKF speed + identifiability gate + intervention triggers
 
 ### 1.4 Contributions
 
-1. **Methodological:** a state-space negative-binomial renewal framework for joint *R(t)*–*k(t)* estimation, with (a) Monte-Carlo Fisher-information quantification of the *R*–*k* identifiability boundary, (b) blocked K-fold model selection appropriate for random-walk state-space models, and (c) a **four-scenario** simulation study (**20 replicates** each in the full grid reported here) reporting recovery error **and** empirical interval coverage under known truth.
-2. **System:** EpiRadar, an open-source Python pipeline (EAKF fast tracker + NUTS reference inference + ArviZ diagnostics + sensitivity/ablation suite), validated on real surveillance data from OWID (Japan XBB wave, primary) with China sparse-reporting as a documented boundary case.
+1. **Evidentiary standard:** four-scenario × 20-replicate simulation with recovery **and** empirical coverage; Fisher grid over incidence × *k*.
+2. **Audited *k(t)* monitoring:** identifiability gate, `calibrated_interval()` (~1.4× widening), blocked K-fold model selection.
+3. **Open pipeline:** https://github.com/jiayang-hao/EpiRadar; Japan primary validation; China sparse boundary case.
+
+---
 
 ## 2. Methods
 
 ### 2.1 Data
 
-**Japan COVID-19 (primary validation).** OWID national daily reports for Japan aggregated to ISO weeks, 2022-W44–2023-W26 (XBB wave; 35 weeks, weekly counts 0–1,149,932). Weekly aggregation — rather than OWID's 7-day smoothed daily series — was chosen deliberately: rolling smoothing suppresses day-scale variance and would bias *k* upward, since *k* is identified from the variance-to-mean relationship.
+**Japan (primary).** OWID daily → ISO weeks, 2022-W44–2023-W26 (35 weeks) [13]. **Weekly sums**, not OWID 7-day smoothed dailies (Section 2.8).
 
-**China COVID-19 (sparse-data regime).** OWID China weekly series over the same window contained 86% zero-report days; it is retained as a documented sparse-data case (Discussion), not as a validation dataset.
+**China (boundary).** OWID China [13]: 86% zero-report days — failure-case documentation only.
 
-**ECDC ERVISS (multi-pathogen).** Primary-care sentinel detections/tests/positivity for influenza, RSV, and SARS-CoV-2, 2023-W40–2024-W20, five countries (France, Germany, Italy, Netherlands, Spain), from the ECDC/WHO-Europe Respiratory_viruses_weekly_data repository.
+**Supplementary:** ECDC ERVISS [14], WHO FluNet [15] — Supplement only (TAI methodology follows Bhatia et al. [8]).
 
-**WHO FluNet.** Virological surveillance for China (2,434 country-weeks, 1996–2026), retained for seasonal context.
-
-### 2.2 Observation and process model
-
-Weekly counts *C_t* follow a negative-binomial renewal model:
+### 2.2 Model
 
 *C_t ~ NegBinomial2(μ_t, k_t),  μ_t = R_t · Λ_t,  Λ_t = Σ_s C_{t−s} w_s*
 
-with *w* the discretized gamma generation-interval PMF (mean 5 d, SD 3 d; sensitivity 3–7 d), log *R_t* and log *k_t* Gaussian random walks (scale 0.2). Likelihood is evaluated only over weeks with Λ_t > 0. Two models are compared: M1 (fixed *k*) and M3 (time-varying *k*).
+Gamma-discretized generation interval (mean 5 d, SD 3 d); log *R_t*, log *k_t* Gaussian random walks (σ = 0.2). M1: fixed *k*; M3: time-varying *k*.
 
 ### 2.3 Inference
 
-- **NUTS reference** (NumPyro, 4 chains, target accept 0.95): full posterior for both models; ArviZ diagnostics (Rhat, ESS, trace and rank plots) for every fit.
-- **EAKF fast tracker** [5] with Miyoshi adaptive covariance inflation [6] for operational *R(t)*; ensemble size 300; agreement with the NUTS posterior reported as an ablation.
-- **Model selection:** blocked K-fold cross-validation (5 contiguous weekly blocks, refit per fold). Standard PSIS-LOO [7] degenerates here — each random-walk state is informed almost exclusively by one observation, yielding extreme Pareto-*k* values; blocked refits avoid this failure mode.
+- **NUTS (NumPyro):** authoritative *k(t)* under M3; ArviZ R̂, ESS.
+- **EAKF** [5,6]: online *R(t)* only; compared to NUTS as **operational-feasibility evidence**, not *k* substitute.
+- **Blocked 5-fold CV:** refit per contiguous block (PSIS-LOO fails for RW states [7]).
 
-### 2.4 Identifiability quantification
+### 2.4 Ho-comparable offline baseline (Supplementary S1)
 
-Monte-Carlo expected Fisher information I(log *R*, log *k*) (300 replicates, exact Hessians via JAX) at the Japan-data incidence scale, reporting the *R*–*k* correlation and Cramér–Rao marginal standard deviations.
+To isolate increments over Ho et al., we define a **Ho-comparable layer**: same NB renewal model, **offline NUTS M3 only** (no EAKF, no gate, no calibration). Full EpiRadar adds online *R(t)*, identifiability gating, calibrated reporting, and Fisher-grid diagnostics. Side-by-side metrics on Japan data and simulation coverage are reported in Supplementary Table S2.
 
-### 2.5 Simulation study (known truth)
+### 2.5 Operational reporting
 
-Four scenarios × **20 seeds**, T = 35 weeks, baseline weekly incidence ≈ 5,000, regime-switching true *R(t)* (1.25/0.90/1.15/0.85) and *k(t)* (0.3/1.2/0.5): (a) ideal negative-binomial generation; (b) time-varying ascertainment ρ_t ∈ [0.5, 0.9]; (c) additional lognormal observation noise (σ = 0.3) confounded with *k*; **(d) sparse/batch reporting (China-type; realized 94–100% zero-report weeks)**. Metrics: log-scale RMSE of posterior medians and empirical 95% interval coverage (median [IQR] over replicates).
+**Calibration.** Simulation *k* coverage 63–71% vs 95% nominal → `calibrated_interval()` widens bounds by factor **≈ 1.4** (95%/64% ≈ 1.48; conservative default 1.4).
 
-### 2.6 Sensitivity and ablation
+**Identifiability gate.** Suppress *k(t)* when Λ_t = 0, zero-report weeks dominate, or grid Fisher |ρ(log *R*, log *k*)| exceeds threshold (default 0.5).
 
-Sensitivity matrix on real Japan data: generation-interval mean (3/5/7 d), observation dispersion *k_obs* for the EAKF (5–50), ensemble size (100–1000), inflation noise (0–0.05). **Extended sensitivity on China XBB daily data:** raw counts versus OWID 7-day smoothed series versus preprocessed adjusted counts; aggregation windows 3/7/14 days (`run_sensitivity_extended.py`). Ablations: EAKF vs naive sliding-window Cori-type estimator (agreement with NUTS posterior); M1 vs M3 (Section 2.3).
+### 2.6 Fisher information (model-internal)
 
-### 2.7 Multi-pathogen illustration (supplementary)
+Expected Fisher information **I**(log *R*, log *k*) via Monte Carlo (300 replicates, JAX Hessians) at each grid point (mean weekly incidence Λ̄ ∈ {500, …, 500000}; *k* ∈ {0.1, …, 2}). Report ρ(log *R*, log *k*) and CR SD(log *k*) = √([**I**⁻¹]_{kk}).
 
-Pathogen-specific EAKF *R(t)* from ECDC sentinel positivity × tests; pairwise TAI for winter 2023/24 — **illustrative only**; full multi-pathogen modelling deferred to future work (Section 4.5).
+**Conditional interpretation.** Fisher quantifies identifiability **under the correct NB working model** at the evaluation point; model misspecification is addressed by simulation scenarios (b)–(c). Grid results (Figure S4) link to simulation: scenarios (a–c) map to low-ρ regions; (d) crosses the sparse-reporting boundary Fisher alone does not encode.
 
-### 2.8 Ethics and reporting
+### 2.7 Simulation study
 
-This study uses only publicly available, aggregate, de-identified surveillance data (OWID, ECDC, WHO). No individual-level data were accessed; ethics approval was not required. The simulation-study reporting follows ISPOR-SMDM good-practice guidelines for modeling studies [17]. Code and reproducible seeds: https://github.com/jiayang-hao/EpiRadar (to be made public upon submission).
+Four scenarios × 20 seeds, T = 35 weeks: (a) ideal NB; (b) time-varying ascertainment; (c) confounded observation noise; (d) sparse/batch reporting. Metrics: log-RMSE; empirical 95% coverage.
+
+### 2.8 Smoothing bias mechanism
+
+*k* is identified from the variance-to-mean relationship in count data. A rolling *m*-day smoother yields smoothed counts C̃_t with Var(C̃_t)/E[C̃_t] < Var(C_t)/E[C_t], mimicking **inflated overdispersion** and upward-biased *k̂*. We compare raw daily, OWID 7-day smoothed, and weekly-aggregated inputs (Section 3.4).
+
+### 2.9 Ethics
+
+Aggregate public data only. Reporting follows ISPOR-SMDM Task Force guidance [12]. Code: https://github.com/jiayang-hao/EpiRadar.
+
+---
 
 ## 3. Results
 
-### 3.1 Simulation study: what aggregate data can and cannot support
+### 3.1 Q1 — Recoverability
 
-All **80** replicates converged (Rhat ≤ 1.01, ESS > 400; Table 2). Across informative scenarios (a–c), *k(t)* log-scale RMSE medians were 0.70–0.81 (multiplicative factor ≈2.0–2.2 on the *k* scale) with empirical 95% coverage 63–71%; *R(t)* recovery was more robust (log-scale RMSE 0.50–0.77; coverage 75–100%). Scenario (d) (sparse/batch reporting; median 94% zero-report weeks) marks the boundary: one of 20 replicates was fully unidentifiable (NaN RMSE), and nominal 95% intervals over-covered (89%) because intervals widened to uninformative ranges. These results bound the method's claims: *k(t)* is estimable within a ≈2-fold multiplicative factor at moderate incidence under NB-type generation; intervals are conservative-but-imperfect (63–71% empirical *k* coverage versus 95% nominal); and below a data-volume threshold the question becomes unanswerable.
+**Simulation (a–c):** log-*k* RMSE 0.70–0.81; *R* coverage 75–100% (Table 2). **Fisher grid:** at Japan-scale incidence, ρ(log *R*, log *k*) = **0.014**, CR SD(log *k*) = **0.25** (point estimate); grid confirms near-orthogonality across 500–500k/week (Figure S4). **Japan:** posterior *k(t)* **0.22–3.31**, early-wave lows consistent with Ho et al. [2] Hong Kong (*k* < 0.5 at onset) and with Adam et al. [10] (overall *k* = 0.43).
 
-### 3.2 Real data: Japan XBB wave
+### 3.2 Q2 — Boundary and calibration
 
-Both models converged (Rhat_max = 1.000; ESS_min 927 [M1] and 1,966 [M3]). Blocked 5-fold cross-validation favored the time-varying-*k* model (elpd difference M3−M1 = +113.5 ± 89.4 — a difference of ≈1.3 standard errors, i.e., supportive but not decisive evidence). Posterior *k(t)* ranged from 0.22 to 3.31 (median), with the lowest values early in the wave — consistent with Ho et al.'s [2] finding of *k_t* < 0.5 at wave onset and ≈0.4 during large clusters in Hong Kong. Posterior *R(t)* ranged 0.68–1.12 and crossed 1.0 in phase with the observed incidence peak (Figure 2). Fisher information at this incidence scale gave *R*–*k* correlation 0.014 and Cramér–Rao SD(log *k*) = 0.25, demonstrating that the *R*–*k* degeneracy documented in low-count settings [cf. 9] largely disappears at high incidence: identifiability is a function of data volume, not a categorical barrier.
+**Scenario (d):** 1/20 NaN; *k* coverage 89% (uninformative over-wide intervals). **Calibration:** empirical *k* coverage 63–71% → **1.4× widening** recommended before decision use.
 
-### 3.3 Uncertainty quantification on real data
+### 3.3 Q3 — Deployment and preprocessing
 
-Because empirical coverage in simulation was 63–71% for *k(t)* (75–100% for *R(t)*) rather than the nominal 95%, we report real-data intervals as conservative approximations and recommend calibration-informed widening for operational use. Concretely, dividing the 95% target by the observed coverage implies widening *k(t)* intervals by a factor of ≈1.3–1.5 about the posterior median — implemented as `calibrated_interval()` in the released code and applied to all operational reporting of *k(t)* (Discussion). The NUTS-based intervals are nonetheless far better calibrated than the particle-filter implementation of our earlier version (18% empirical coverage), which suffered particle degeneracy; this trade-off (NUTS accuracy vs EAKF speed) is quantified in Section 3.4.
+Blocked K-fold: elpd M3−M1 = **+113.5 ± 89.4** (~1.3 SE; supportive, not decisive). EAKF vs NUTS *R*: Pearson 0.846, 0.007 s vs 21.8 s (Table 3) — **speed at preserved posterior agreement**, not accuracy gain. **Smoothing:** mean *k* **0.025** (raw) vs **38.9** (7-day smoothed) — **1560× inflation**; weekly aggregation avoids this bias.
 
-### 3.4 Sensitivity and ablation
-
-EAKF *R(t)* was stable across the generation-interval range (RMSE vs baseline ≤ 0.11 for GI 3–7 d), ensemble sizes (≤ 0.03), and inflation settings (≤ 0.05); observation-dispersion misspecification shifted trajectories little (≤ 0.12) but altered interval width as expected (0.29–0.65). Against the NUTS posterior, the EAKF tracker achieved Pearson 0.846 / RMSE 0.168, versus 0.837 / 0.222 for a naive Cori-type sliding-window estimator. We read this as **operational-feasibility evidence** rather than an accuracy claim: the EAKF preserves posterior-level agreement with the reference inference while running in 0.007 s per 35-week fit, versus 21.8 s for NUTS under the same model (~3,100× speedup; Table 4) — fast enough for routine weekly deployment.
-
-### 3.5 Multi-pathogen illustration (ECDC, winter 2023/24)
-
-Brief illustrative analysis only (Table 3; Figure 5). Rankings are consistent with the reported season but proxy incidence limits inferential weight — see Section 4.5.
+---
 
 ## 4. Discussion
 
-### 4.1 What this study establishes
+### 4.1 Ho et al. (2023) [2]
 
-First, the estimability of time-varying *k(t)* from aggregate counts is not a yes/no question but a quantifiable frontier: Fisher information shows the *R*–*k* problem is near-orthogonal at high incidence, while our simulation study maps recovery error and interval calibration at moderate incidence across four reporting regimes, including the sparse-reporting setting in which the question becomes unanswerable. Second, blocked K-fold validation favored time-varying *k* on real data, albeit with substantial uncertainty (≈1.3 standard errors) — suggestive rather than decisive evidence that *k(t)* variation carries predictive signal beyond noise. Third, honest calibration reporting (63–71% empirical coverage for *k*, 75–100% for *R*, versus 95% nominal) replaces the inflated nominal claims common in this literature.
+Ho et al. improved **R(t)** estimation by accounting for overdispersion; *k(t)* was a **supporting parameter**. EpiRadar **does not claim priority on joint NB estimation**. Our increment is **audited, independent monitoring of *k(t)*** with characterized failure modes (Table 1A). Japan–Hong Kong consistency is **external validation**, not a competing discovery.
 
-### 4.2 Relation to prior work
+### 4.2 modelSSE [1] — complementary toolchain
 
-Ho et al. [2] established the feasibility of joint *R(t)*–*k(t)* estimation offline, with *k(t)* serving *R(t)* accuracy; EpiRadar inverts that priority — *k(t)* itself is the monitoring object — and adds real-time capability (EAKF), model selection under known-truth validation, identifiability quantification, and calibration auditing (Table 1). Relative to Zhang et al. [3], we provide interval-calibration auditing. Relative to modelSSE [1], the relationship is **complementary rather than competitive**: where contact-tracing data exist, individual-level tools such as modelSSE exploit strictly richer information; where they do not, EpiRadar responds — within its quantified identifiability boundary — to the two limitations modelSSE's own authors state (constant *k*; dependence on contact tracing).
+**With contact-tracing data:** modelSSE (individual-level, richer). **Without:** EpiRadar within quantified boundaries — responding to limitations modelSSE **explicitly states** (constant *k*; contact-tracing dependence), not replacing modelSSE.
 
 ### 4.3 Limitations
 
-1. **Identifiability boundary:** at low incidence or high zero-inflation (e.g., OWID China, 86% zero-report weeks), *k(t)* estimates degrade; our claims are restricted to moderate-to-high-count settings under negative-binomial-type generation.
-2. **Interval calibration:** empirical coverage for *k(t)* (63–71% in informative scenarios) remains below nominal 95%, and under sparse reporting intervals swing to uninformative over-coverage; Rao-Blackwellized or tempered sequential methods may close this gap.
-3. **Weekly aggregation:** chosen to protect the variance structure, but sacrifices sub-weekly resolution.
-4. **Proxy incidence** for the multi-pathogen analysis (positivity × tests) is not true incidence; TAI rankings, not magnitudes, should be interpreted.
-5. Single-wave, single-country primary validation; multi-country *k(t)* replication is the next step.
+Single-country primary validation; weekly resolution; Fisher is model-conditional; calibrated widening is pragmatic — sequential Monte Carlo refinements [11] may close the residual coverage gap.
 
-### 4.4 Public health implications
+### 4.4 Public health
 
-EpiRadar is designed for settings without contact-tracing infrastructure. Operationally: (i) deployment cost is a commodity server and a weekly data feed — no individual-level data governance burden; (ii) rising *1/k(t)* (intensifying superspreading) can trigger targeted rather than blanket interventions (venue-specific inspection, cluster-focused contact elicitation), which the literature associates with disproportionate control gains when *k* is small; (iii) pathogen-specific TAI provides a 2–4-week-ahead ranking of which respiratory pathogen will dominate, the concrete question triage and procurement teams ask each winter; (iv) because intervals are honestly calibrated, decision protocols should act on posterior medians with calibrated-widened intervals, not nominal 95% limits. Equity considerations favor aggregate-data tools: they require no digital contact-tracing penetration, which is lowest exactly in the resource-limited settings that most need early warning. Integration paths exist with national weekly bulletin systems (e.g., China CDC weekly influenza reports, ECDC ERVISS feeds) without new data collection.
+Use **calibrated *k(t)* medians** with ~1.4× intervals; trigger cluster-focused investigation when *k* falls and gate is green; **never smooth daily feeds** before *k* estimation.
 
-### 4.5 Future work
-
-Rao-Blackwellized particle filters for calibrated online intervals [12]; wastewater-informed likelihoods as an independent *k* signal; age-stratified competition models; **full multi-pathogen TAI validation**; prospective multi-country replication.
+---
 
 ## 5. Conclusions
 
-Time-varying superspreading potential is estimable from aggregate surveillance data within quantifiable limits. The contribution of this work is as much the evidentiary standard as the estimator: known-truth simulation auditing, empirical interval-coverage reporting, and Fisher-information boundary mapping should, we argue, be the minimum evidence required of any method claiming to recover transmission heterogeneity from aggregate counts. EpiRadar meets that standard openly — and is deployable where contact tracing is unavailable.
+We argue that known-truth simulation auditing, empirical coverage reporting, and Fisher-grid boundary mapping should be the **minimum evidence** required of any method claiming to recover transmission heterogeneity from aggregate counts. Ho et al. established offline feasibility for joint estimation oriented to *R(t)*; EpiRadar operationalizes **trustworthy *k(t)* monitoring** under that standard.
 
 ---
 
 ## Tables
 
-**Table 1.** Differentiation from prior approaches (verified references only). EpiRadar's contribution is not the estimation of *k(t)* per se — established by Ho et al. [2] — but its treatment as an independently monitored, calibration-audited quantity with a characterized failure boundary.
+**Table 1.** Tool comparison (verified references).
 
 | Dimension | modelSSE [1] | Ho et al. [2] | EpiEstim [4] | EpiRadar |
 |---|---|---|---|---|
-| Role of *k(t)* | — (constant *k*) | Adjunct improving *R(t)* accuracy | — | **Independent monitoring object** |
-| Data requirement | Contact tracing | Aggregate | Aggregate | Aggregate |
-| Time-varying *k* | No | Yes (offline Bayes) | No | Yes (EAKF online + NUTS reference) |
-| Real-time capable | No | No | Yes | Yes (0.007 s per 35-wk fit) |
-| Validation design | — | NB vs Poisson simulation | — | 4-scenario known-truth + blocked K-fold |
-| Identifiability quantification | No | No | No | Yes (Fisher + simulation) |
-| Interval-calibration audit | No | No | No | Yes (empirical coverage 63–71%) |
-| Failure boundary characterized | No | No | No | Yes (sparse reporting; 1/20 unidentifiable) |
-| Preprocessing-bias finding | No | No | No | Yes (smoothing inflates *k* >10³×) |
-| Multi-pathogen | No | No | No | Supplementary illustration (TAI) |
+| Primary target | Superspreading (CT) | **R(t)** | R(t) | **k(t) monitoring** |
+| Data | Contact tracing | Aggregate | Aggregate | Aggregate |
+| Time-varying *k* | No | Yes (offline) | No | Yes (NUTS + EAKF) |
+| Identifiability audit | No | No | No | Yes |
+| Coverage audit | No | No | No | Yes (63–71%) |
+| Failure boundary | No | No | No | Yes |
 
-**Table 2.** Simulation study (20 replicates/scenario; all Rhat ≤ 1.01; median [IQR]).
+**Table 1A. EpiRadar vs Ho et al. (2023) — primary differentiation** *(responds to advisor feedback)*
 
-| Scenario | log *k* RMSE | *k* 95% coverage | log *R* RMSE | *R* 95% coverage |
+| Dimension | Ho et al. 2023 | EpiRadar |
+|---|---|---|
+| **Role of *k(t)*** | Parameter to improve **R(t)** estimation | **Independent monitoring / decision metric** |
+| **Inference** | Offline Bayesian | EAKF online (0.007 s/35 wk) + NUTS reference |
+| **Identifiability** | Not quantified | Fisher grid; ρ = 0.014 at Japan scale |
+| **Interval calibration** | Not audited | Empirical 63–71%; **~1.4× operational widening** |
+| **Failure boundary** | Not characterized | Sparse reporting: 1/20 NaN; 89% over-coverage |
+| **Validation design** | NB vs Poisson comparison | 4-scenario known-truth + blocked K-fold |
+| **Preprocessing** | Not reported | Rolling smooth inflates *k* **1560×** |
+
+**Table 2.** Simulation (20/scenario; median [IQR]).
+
+| Scenario | log *k* RMSE | *k* 95% cov. | log *R* RMSE | *R* 95% cov. |
 |---|---|---|---|---|
 | (a) Ideal NB | 0.81 [0.66–1.20] | 63% [32–77%] | 0.77 [0.33–1.29] | 75% [34–100%] |
-| (b) Time-varying ascertainment | 0.80 [0.64–1.37] | 71% [34–85%] | 0.50 [0.27–1.11] | 100% [74–100%] |
-| (c) Confounded obs. noise | 0.70 [0.61–0.94] | 65% [59–78%] | 0.53 [0.40–0.92] | 87% [72–100%] |
-| (d) Sparse/batch reporting | 0.77 [0.36–0.85]* | 89% [80–100%]† | 0.53 [0.38–0.64] | 100%† |
+| (b) Ascertainment | 0.80 [0.64–1.37] | 71% [34–85%] | 0.50 [0.27–1.11] | 100% |
+| (c) Confounded noise | 0.70 [0.61–0.94] | 65% [59–78%] | 0.53 [0.40–0.92] | 87% |
+| (d) Sparse reporting* | 0.77 [0.36–0.85] | 89%† | 0.53 [0.38–0.64] | 100% |
 
-*Scenario (d): median 94% zero-report weeks; RMSE over Λ_t>0 weeks only; 1/20 replicates fully unidentifiable (NaN). †Over-coverage reflects uninformative wide intervals — boundary finding (`results/simstudy_d.csv`).
+*d: 1/20 NaN. †Over-wide uninformative intervals.
 
-**Table 3.** Pairwise transmission advantage index (TAI), ECDC winter 2023/24.
+**Table 3.** Runtime (`benchmark_timing.csv`).
 
-| Country | Flu vs RSV | Flu vs SC2 | RSV vs SC2 |
-|---|---|---|---|
-| France | +0.16 | +0.23 | +0.13 |
-| Germany | +0.09 | +0.20 | +0.15 |
-| Italy | — | +0.22 | — |
-| Netherlands | +0.08 | +0.01 | −0.06 |
-| Spain | −0.05 | +0.04 | +0.09 |
-
-**Table 4.** Runtime benchmark (`results/benchmark_timing.csv`).
-
-| Method | Data | Seconds | Speedup vs NUTS (Japan) |
-|---|---|---|---|
-| EAKF | Japan 35 wk | 0.007 | ~3,100× |
-| APF tv-k | Japan 35 wk | 0.013 | ~1,700× |
-| NUTS M3 | Japan 35 wk | 21.8 | 1× |
-
-## Figures
-
-- **Figure 1.** Pipeline schematic (data QC → EAKF → NUTS reference → K-fold → Fisher → TAI).
-- **Figure 2.** Japan XBB wave: weekly counts; NUTS M3 *R(t)* and *k(t)* with 95% intervals (`results/fig_kt_rt_jpn.png`).
-- **Figure 3.** M1 trace and rank plots (`results/fig_trace_m1.png`, `fig_rank_m1.png`).
-- **Figure S1.** Simulation recovery (`results/fig_sim_recovery.png`).
-- **Figure S2.** Simulation coverage (`results/fig_sim_coverage.png`).
-- **Figure S3.** Raw vs smoothed sensitivity (`results/fig_s3_raw_vs_smoothed.png`).
-- **Figure 5.** Pathogen-specific *R(t)*, five countries (`results/fig_ecdc_tai.png`).
-
-## References (all verified to exist; DOI/PMID where confirmed)
-
-1. Zhao S, Guo Z, Wang K, Sun S, Sun D, Wang W, He D, Chong MKC, Hao Y, Yeoh EK. modelSSE: An R Package for Characterizing Infectious Disease Superspreading from Contact Tracing Data. *Bull Math Biol*, 2025, 87(4):47. DOI: 10.1007/s11538-025-01421-5. PMID: 39982579.
-2. Ho F, Parag KV, Adam DC, Lau EHY, Cowling BJ, Tsang TK. Accounting for the Potential of Overdispersion in Estimation of the Time-varying Reproduction Number. *Epidemiology*, 2023, 34(2):201–205. DOI: 10.1097/EDE.0000000000001563. PMID: 36722802.
-3. Zhang Y, Britton T, Zhou X. Monitoring real-time transmission heterogeneity from incidence data. *PLoS Comput Biol*, 2022, 18(12):e1010078.
-4. Cori A, Ferguson NM, Fraser C, Cauchemez S. A new framework and software to estimate time-varying reproduction numbers during epidemics. *Am J Epidemiol*, 2013, 178(9):1505–1512.
-5. Anderson JL. An ensemble adjustment Kalman filter. *Mon Wea Rev*, 2001, 129(12):2884–2903.
-6. Miyoshi T. The Gaussian approach to adaptive covariance inflation and its implementation with the local ensemble transform Kalman filter. *Mon Wea Rev*, 2011, 139(5):1519–1535. DOI: 10.1175/2010MWR3570.1.
-7. Vehtari A, Gelman A, Gabry J. Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. *Stat Comput*, 2017, 27(5):1413–1432. DOI: 10.1007/s11222-016-9696-4; and Vehtari A, Simpson D, Gelman A, Yao Y, Gabry J. Pareto smoothed importance sampling. *JMLR*, 2024, 25(72).
-8. Bhatia S, Wardle J, Nash RK, Nouvellet P, Cori A. Extending EpiEstim to estimate the transmission advantage of pathogen variants in real-time: SARS-CoV-2 as a case study. *Epidemics*, 2023, 44:100692.
-9. Wardle J, Bhatia S, Kraemer MUG, Nouvellet P, Cori A. Gaps in mobility data and implications for modelling epidemic spread: a scoping review and simulation study. *Epidemics*, 2023, 42:100666. DOI: 10.1016/j.epidem.2023.100666. PMID: 36689876.
-10. Funk S, Bansal S, Bauch CT, Eames KTD, Edmunds WJ, Galvani AP, Klepac P. Nine challenges in incorporating the dynamics of behaviour in infectious diseases models. *Epidemics*, 2015, 10:21–25. DOI: 10.1016/j.epidem.2014.09.005. PMID: 25843377.
-11. Adam DC, Wu P, Wong JY, Lau EHY, Tsang TK, Cauchemez S, Leung GM, Cowling BJ. Clustering and superspreading potential of SARS-CoV-2 infections in Hong Kong. *Nat Med*, 2020, **26**(11):**1714–1719**. DOI: [10.1038/s41591-020-1092-0](https://doi.org/10.1038/s41591-020-1092-0). PMID: 32943787. *(Overall k = 0.43, 95% CI 0.29–0.67; cluster-size model k = 0.33, 95% CI 0.14–0.98.)*
-12. Chopin N, Papaspiliopoulos O. *An Introduction to Sequential Monte Carlo*. Springer, 2020.
-13. Our World in Data. COVID-19 dataset. https://github.com/owid/covid-19-data (accessed 2026-07-24).
-14. ECDC / WHO Regional Office for Europe. European Respiratory Virus Surveillance Summary (ERVISS). https://erviss.org; data: https://github.com/EU-ECDC/Respiratory_viruses_weekly_data (accessed 2026-07-24).
-15. WHO. FluNet. Global Influenza Surveillance and Response System. https://www.who.int/tools/flunet; data via xMart FLUMART VIW_FNT (accessed 2026-07-24).
-16. Lloyd-Smith JO, Schreiber SJ, Kopp PE, Getz WM. Superspreading and the effect of individual variation on disease emergence. *Nature*, 2005, 438(7066):355–359. PMID: 16292310.
-17. Eddy DM, Hollingworth W, Caro JJ, Tsevat J, McDonald KM, Wong JB; ISPOR-SMDM Modeling Good Research Practices Task Force. Model transparency and validation: a report of the ISPOR-SMDM Modeling Good Research Practices Task Force-7. *Med Decis Making*, 2012, 32(5):733–743. DOI: 10.1177/0272989X12454579. PMID: 22990088.
+| Method | Seconds (Japan 35 wk) | vs NUTS |
+|---|---|---|
+| EAKF | 0.007 | ~3100× |
+| NUTS M3 | 21.8 | 1× |
 
 ---
 
-*Word count: ~2,900 (target journal: Epidemics / BMC Medicine). Figures 2–5 generated from real data; every number in Results traces to `results/*.csv|json` and committed code at D:\epiradar_project.*
+## Figures
+
+- **Figure 1.** Pipeline + identifiability gate + calibration.
+- **Figure 2.** Japan *R(t)*, *k(t)* (`fig_kt_rt_jpn.png`).
+- **Figure S4.** Fisher grid heatmaps (`fig_fisher_grid.png`).
+- **Figure S3.** Smoothing bias (`fig_s3_raw_vs_smoothed.png`).
+- **Supplement S1–S5.** Ho baseline, TAI, simulation detail.
+
+---
+
+## References
+
+1. Zhao S, Guo Z, Wang K, et al. modelSSE: An R Package for Characterizing Infectious Disease Superspreading from Contact Tracing Data. *Bull Math Biol*, 2025, 87(4):47. DOI: 10.1007/s11538-025-01421-5.
+2. Ho F, Parag KV, Adam DC, et al. Accounting for the Potential of Overdispersion in Estimation of the Time-varying Reproduction Number. *Epidemiology*, 2023, 34(2):201–205. DOI: 10.1097/EDE.0000000000001563.
+3. Zhang Y, Britton T, Zhou X. Monitoring real-time transmission heterogeneity from incidence data. *PLoS Comput Biol*, 2022, 18(12):e1010078.
+4. Cori A, Ferguson NM, Fraser C, Cauchemez S. A new framework and software to estimate time-varying reproduction numbers during epidemics. *Am J Epidemiol*, 2013, 178(9):1505–1512.
+5. Anderson JL. An ensemble adjustment Kalman filter. *Mon Wea Rev*, 2001, 129(12):2884–2903.
+6. Miyoshi T. Adaptive covariance inflation with LETKF. *Mon Wea Rev*, 2011, 139(5):1519–1535.
+7. Vehtari A, Gelman A, Gabry J. LOO-CV and WAIC. *Stat Comput*, 2017, 27(5):1413–1432.
+8. Bhatia S, Wardle J, Nash RK, et al. Extending EpiEstim for variant transmission advantage. *Epidemics*, 2023, 44:100692.
+9. Lloyd-Smith JO, Schreiber SJ, Kopp PE, Getz WM. Superspreading and the effect of individual variation on disease emergence. *Nature*, 2005, 438(7066):355–359.
+10. Adam DC, Wu P, Wong JY, et al. Clustering and superspreading potential of SARS-CoV-2 infections in Hong Kong. *Nat Med*, 2020, 26(11):1714–1719. DOI: 10.1038/s41591-020-1092-0.
+11. Chopin N, Papaspiliopoulos O. *An Introduction to Sequential Monte Carlo*. Springer, 2020.
+12. Eddy DM, Hollingworth W, Caro JJ, et al.; ISPOR-SMDM Modeling Good Research Practices Task Force. Model transparency and validation. *Med Decis Making*, 2012, 32(5):733–743. DOI: 10.1177/0272989X12454579.
+13. Our World in Data. COVID-19 dataset. https://github.com/owid/covid-19-data (accessed 2026-07-24).
+14. ECDC/WHO Europe. ERVISS data. https://github.com/EU-ECDC/Respiratory_viruses_weekly_data (accessed 2026-07-24).
+15. WHO. FluNet. https://www.who.int/tools/flunet (accessed 2026-07-24).
+
+---
+
+*Revision plan: `docs/PAPER_REVISION_PLAN.md` ｜ Supplement: `docs/Supplementary_Material.md` ｜ v5.6 integrates advisor + Ho PubMed verification feedback.*

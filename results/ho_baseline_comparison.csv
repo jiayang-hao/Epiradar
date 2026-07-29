@@ -1,0 +1,3 @@
+nuts_seconds,k_median_min,k_median_max,k_nominal_width_mean,k_calibrated_width_mean,calibration_factor,weeks_total,weeks_gate_pass,weeks_gate_suppressed,configuration,k_reporting,identifiability_gate,calibrated_intervals,eakf_seconds,total_operational_seconds,sim_k_empirical_coverage_median_abc,blocked_kfold_elpd_diff_M3_minus_M1,blocked_kfold_se_diff
+21.7,0.2240430882475204,3.3069829942718707,3.572843715534611,5.303439890246687,1.48,35,31,4,Ho-comparable: offline NUTS M3 (tv-k),nominal 95% NUTS intervals,False,False,0.0,,,,
+21.7,0.2240430882475204,3.3069829942718707,3.572843715534611,5.208626609004649,1.46,35,31,4,EpiRadar full: NUTS M3 + EAKF + gate + calibration,calibrated ~1.46x widening,True,True,0.009,21.709,0.652,113.50221689016007,89.37108213637292
