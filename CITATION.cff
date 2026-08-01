@@ -11,6 +11,7 @@ authors:
     given-names: Shi
     affiliation: "School of Public Health, Tianjin Medical University"
     email: zhao.shi@tmu.edu.cn
+    orcid: "https://orcid.org/0000-0001-8722-6149"
 repository-code: "https://github.com/jiayang-hao/Epiradar"
 license: MIT
 keywords:

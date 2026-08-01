@@ -23,6 +23,9 @@ align-fisher:
 
 verify: test determinism smoke-gi align-japan align-fisher
 
+fetch-mhlw:
+	cd "$(ROOT)" && $(PYTHON) code/fetch_mhlw_jpn_tests.py
+
 sim-a:
 	cd "$(ROOT)/code" && $(PYTHON) run_simulation_study.py a 1 6
 

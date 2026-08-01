@@ -15,7 +15,7 @@
 | 4 | 依赖锁版 | ✅ | `requirements.txt`（NumPyro 0.21.0 + JAX 栈） |
 | 5 | CI 零配置 | ✅ | `.github/workflows/ci.yml` |
 | 6 | 仓库相对路径 | ✅ | `code/paths.py`、`run_all.py`、修订 `run_revision_pipeline.py` |
-| 7 | Tag + 复现包导出 | ✅ | tag **`v5.7-repro`** + zip（见 Desktop） |
+# 7 | Tag + 复现包 + 账号元数据 | ✅ | GitHub https://github.com/jiayang-hao/Epiradar ；Shi Zhao ORCID `0000-0001-8722-6149` |
 
 ---
 
