@@ -1,0 +1,33 @@
+{
+  "title": "EpiRadar: Time-Varying Superspreading Potential from Aggregate Surveillance Data",
+  "description": "NB renewal state-space pipeline for time-varying R(t) and k(t) from weekly aggregate case counts, with simulation auditing, Fisher identifiability grid, and Japan XBB validation.",
+  "creators": [
+    {
+      "name": "Hao, Jiayang",
+      "affiliation": "Tianjin Medical University",
+      "orcid": ""
+    },
+    {
+      "name": "Zhao, Shi",
+      "affiliation": "Tianjin Medical University",
+      "orcid": ""
+    }
+  ],
+  "license": "MIT",
+  "upload_type": "software",
+  "related_identifiers": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "https://github.com/<your-account>/EpiRadar",
+      "scheme": "url"
+    }
+  ],
+  "version": "v5.7-repro",
+  "keywords": [
+    "COVID-19",
+    "superspreading",
+    "negative binomial",
+    "NumPyro",
+    "reproduction number"
+  ]
+}

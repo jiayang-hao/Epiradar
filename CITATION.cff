@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "EpiRadar: Time-Varying Superspreading Potential from Aggregate Surveillance Data"
+version: 5.7-repro
+date-released: 2026-08-01
+authors:
+  - family-names: Hao
+    given-names: Jiayang
+    affiliation: "School of Public Health, Tianjin Medical University"
+  - family-names: Zhao
+    given-names: Shi
+    affiliation: "School of Public Health, Tianjin Medical University"
+    email: zhao.shi@tmu.edu.cn
+repository-code: "https://github.com/<your-account>/EpiRadar"
+license: MIT
+keywords:
+  - superspreading
+  - dispersion parameter
+  - state-space model
+  - NUTS
+  - EAKF
+  - surveillance epidemiology
+preferred-citation:
+  type: article
+  title: "EpiRadar: Time-Varying Superspreading Potential from Aggregate Surveillance Data — Identifiability Limits and Real-Data Validation"
+  authors:
+    - family-names: Hao
+      given-names: Jiayang
+    - family-names: Zhao
+      given-names: Shi
+  year: 2026
+  notes: "Manuscript under preparation for Epidemics."

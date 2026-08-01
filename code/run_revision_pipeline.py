@@ -36,16 +36,21 @@ def main():
     run([PY, "run_benchmark_timing.py"], "MAJOR: 速度基准")
     run([PY, "run_sensitivity_extended.py"], "MAJOR #6: raw vs smoothed 敏感性")
 
-    run([PY, "-c", """
+    china_npy = ROOT / "data" / "china_xbb_cases.npy"
+    if not china_npy.is_file():
+        run([PY, "prep_china_xbb_npy.py"], "生成 china_xbb_cases.npy")
+    run([PY, "-c", f"""
 import numpy as np, pandas as pd, sys
-sys.path.insert(0, r'D:/epiradar_project/code')
+from pathlib import Path
+ROOT = Path(r'{ROOT}')
+sys.path.insert(0, str(ROOT / 'code'))
 from epiradar_v5_final_package import AblationStudy, SensitivityMatrix, PublicationFigures
-C = np.load(r'D:/epiradar_project/data/china_xbb_cases.npy')
+C = np.load(ROOT / 'data' / 'china_xbb_cases.npy')
 df = AblationStudy(C).run_all()
-df.to_csv(r'D:/epiradar_project/results/ablation_study.csv', index=False)
+df.to_csv(ROOT / 'results' / 'ablation_study.csv', index=False)
 sens = SensitivityMatrix(C).run_all_dimensions()
-PublicationFigures.fig_ablation_study(df, 'fig_s1_ablation.png')
-PublicationFigures.fig_sensitivity_heatmap(sens, 'fig_s2_sensitivity.png')
+PublicationFigures.fig_ablation_study(df, str(ROOT / 'results' / 'fig_s1_ablation.png'))
+PublicationFigures.fig_sensitivity_heatmap(sens, str(ROOT / 'results' / 'fig_s2_sensitivity.png'))
 print('ablation + fig_s1/s2 done')
 """], "消融 + 敏感性热图")
 

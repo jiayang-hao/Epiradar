@@ -1,7 +1,6 @@
-# EpiRadar runtime dependencies — pinned to the exact versions used for all
-# results in the manuscript (conda env `epiradar`, Python 3.11, Windows 10/11 x64).
+# EpiRadar runtime dependencies — pinned for v5.7-repro (manuscript results).
+# Core inference stack: numpyro==0.21.0, jax/jaxlib (see below), arviz==0.23.4
 # Install:  pip install -r requirements.txt
-# Full environment (recommended):  conda env create -f env/environment.yml
 numpy==2.4.6
 pandas==3.0.5
 scipy==1.17.1

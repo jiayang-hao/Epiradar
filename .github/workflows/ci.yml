@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+
+      - name: Unit + results-consistency tests
+        run: python -m pytest tests/test_suite.py -q -m "not slow"
+
+      - name: Seed determinism (NUTS)
+        run: python experiments/determinism_check.py
+
+      - name: Canonical GI smoke check
+        run: python experiments/smoke_gi.py
+
+      - name: Align committed Japan / Fisher results
+        run: |
+          python experiments/align_japan.py
+          python experiments/align_fisher.py

@@ -2,6 +2,8 @@
 
 **Time-varying superspreading potential from aggregate surveillance data — identifiability limits and real-data validation.**
 
+**Release:** `v5.7-repro` — reproducibility engineering (determinism audit, CI, repo-relative paths). See `docs/EpiRadar_v6_supplement.md`.
+
 EpiRadar jointly estimates the time-varying reproduction number *R(t)* and the dispersion parameter *k(t)* of the offspring distribution from **weekly aggregate case counts only** — no contact-tracing or individual-level data required — and quantifies when that joint estimation problem is and is not identifiable.
 
 Companion manuscript: `docs/EpiRadar_v5_paper.md` (v5.2, targeting *Epidemics* / *BMC Medicine*).
@@ -48,6 +50,11 @@ docs/            Manuscript (v5.2), cover letter, revision checklist
 results/         All authoritative outputs — every number in the paper traces here
   data_dictionary.md          Field-level documentation of every result file
 tests/           pytest suite (unit + regression + results-consistency tests)
+experiments/     determinism_check.py, smoke_gi.py, align_japan/fisher.py
+run_all.py       One-command verify: test → determinism → smoke → align
+Makefile         make test / determinism / smoke-gi / align-* / sim-a/b/c
+.github/workflows/ci.yml   Push-triggered CI (no extra config)
+CITATION.cff / .zenodo.json   Citation & Zenodo metadata (fill GitHub URL before release)
 env/environment.yml           Conda environment specification
 requirements.txt / pyproject.toml   Pinned Python dependencies (exact versions used for the paper)
 ```
@@ -60,15 +67,17 @@ conda env create -f env/environment.yml
 conda activate epiradar
 #    (or, inside an existing Python 3.10+ env: pip install -r requirements.txt)
 
-# 2. Verify the installation
-pip install -e ".[dev]"
-pytest                              # unit + consistency tests, ~1 min
+# 2. Verify the installation (test + determinism + GI smoke + result alignment)
+python run_all.py
 
-# 3. Acceptance reproduction (6 replicates/scenario, ~7 min)
+# 3. Or via Make (Git Bash / Linux / macOS)
+make verify
+
+# 4. Acceptance reproduction (6 replicates/scenario, ~7 min)
 cd code
 python run_revision_pipeline.py --quick
 
-# 4. Full reproduction (20 replicates/scenario, ~1–2 h)
+# 5. Full reproduction (20 replicates/scenario, ~1–2 h)
 python run_revision_pipeline.py
 ```
 
