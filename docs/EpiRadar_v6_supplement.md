@@ -73,12 +73,16 @@ Push 到 `master`/`main` 自动执行：
 
 ---
 
-## 仍需作者本人操作（~20 min）
+## 归档策略（GitHub-only）
 
-1. **GitHub**：解压 zip → 建库 → `git push origin master --tags` → 确认 CI 绿
-2. **CITATION.cff**：`<your-account>` → 真实 `jiayang-hao/EpiRadar`（或你的账号）
-3. **Zenodo**：连接 GitHub → Release `v5.7-repro` → DOI 回填论文 Data Availability
-4. **可选**：两位作者 ORCID 填入 `CITATION.cff` / `.zenodo.json`
+**当前：** 仅以 GitHub Release `v5.7-repro` 为正式归档；论文 §2.9 不写 Zenodo DOI。  
+**引用：** 仓库 `CITATION.cff` 或 Release URL — 见 `docs/PUBLISH_v57.md` §3。
+
+## 仍需作者操作（GitHub 可达即可）
+
+1. **Push**（若本地超前）：`PUSH_v57.bat`
+2. **GitHub Release**：https://github.com/jiayang-hao/Epiradar/releases/new?tag=v5.7-repro
+3. **Zenodo**：可选，网络可达后再补 DOI
 
 ---
 
