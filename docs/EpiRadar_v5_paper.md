@@ -99,7 +99,7 @@ Four scenarios × 20 seeds, T = 35 weeks: (a) ideal NB; (b) time-varying ascerta
 
 Aggregate public data only. Reporting follows ISPOR-SMDM Task Force guidance [12].
 
-**Data and code availability.** All analysis code, pinned dependencies (`requirements.txt`), committed result files (`results/`), and processed surveillance inputs (`data/public/processed/`) are available at https://github.com/jiayang-hao/Epiradar (release tag **`v5.7-repro`**). A Zenodo archive with DOI will be minted from the same GitHub release for long-term citation. Raw OWID/ECDC/FluNet downloads are excluded from the repository (see `data/public/raw/` layout in README); processed series sufficient to reproduce every manuscript figure and table are included.
+**Data and code availability.** All analysis code, pinned dependencies (`requirements.txt`), committed result files (`results/`), and processed surveillance inputs (`data/public/processed/`) are permanently available at https://github.com/jiayang-hao/Epiradar (release tag **`v5.7-repro`**; cite via the repository `CITATION.cff` or the release URL). Raw OWID/ECDC/FluNet downloads are excluded from the repository (see `data/public/raw/` layout in README); processed series sufficient to reproduce every manuscript figure and table are included.
 
 ---
 

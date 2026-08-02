@@ -1,46 +1,43 @@
-# Publish v5.7-repro to GitHub + Zenodo (run on your machine when GitHub is reachable)
+# Publish v5.7-repro — GitHub only (no Zenodo required)
 
 ## 1. Push code and tag
 
 ```powershell
 cd D:\epiradar_project
+# Clash 用户：PUSH_v57.bat 已内置 :7890 代理
 git remote set-url origin https://github.com/jiayang-hao/Epiradar.git
-git push -u origin master --tags
+git -c http.proxy=http://127.0.0.1:7890 push -u origin master --tags
 ```
 
-Verify: https://github.com/jiayang-hao/Epiradar  
-CI should start automatically (`.github/workflows/ci.yml`).
+Verify: https://github.com/jiayang-hao/Epiradar
 
-## 2. GitHub Release (optional but recommended for Zenodo)
+## 2. GitHub Release（**推荐，替代 Zenodo**）
 
-If `gh` is installed and authenticated:
+浏览器打开（需登录 GitHub）：
 
-```powershell
-gh release create v5.7-repro --title "v5.7-repro" --notes "Reproducibility release: determinism audit, CI, repo-relative paths. See docs/EpiRadar_v6_supplement.md."
-```
+https://github.com/jiayang-hao/Epiradar/releases/new?tag=v5.7-repro
 
-Or manually: GitHub → Releases → Draft new release → choose tag `v5.7-repro`.
+- **Title:** `v5.7-repro`
+- **Description:** Reproducibility release — determinism audit, CI, MHLW tests, see `docs/EpiRadar_v6_supplement.md`
+- **Attach asset（可选）:** 上传桌面 `EpiRadar_v5.7-repro.zip` 作为离线备份
+- **Publish release**
 
-## 3. Zenodo (browser, ~5 min)
+## 3. 论文如何引用（无 Zenodo DOI）
 
-1. Log in at https://zenodo.org with GitHub OAuth.
-2. Account → **GitHub** → enable sync for `jiayang-hao/Epiradar`.
-3. When GitHub Release `v5.7-repro` appears, Zenodo creates a deposit automatically.
-4. Copy the DOI (e.g. `10.5281/zenodo.XXXXXXX`) into `docs/EpiRadar_v5_paper.md` § Data availability.
+**Software（推荐）：** 使用 GitHub 自动生成的 Citation（仓库页 → 右侧 **Cite this repository**），或直接写：
 
-## 4. After DOI is assigned
+> Hao J, Zhao S. EpiRadar v5.7-repro [software]. GitHub: https://github.com/jiayang-hao/Epiradar (release tag v5.7-repro), 2026.
 
-```powershell
-# Edit paper Data availability line, then:
-git add docs/EpiRadar_v5_paper.md
-git commit -m "docs: add Zenodo DOI to Data availability"
-git push origin master
-```
+**Data availability 句（已写入 §2.9）：** 仅 GitHub + tag，不提 Zenodo。
+
+## 4. Zenodo（可选，网络可达时再做）
+
+若日后能访问 zenodo.org：Account → GitHub → 同步本仓库 → 从 Release 自动 mint DOI → 再补一句进论文。  
+**不阻塞投稿** — Epidemics / BMC Medicine 均接受 GitHub 公开代码 + release tag。
 
 ## Troubleshooting
 
 | Error | Fix |
 |-------|-----|
-| `schannel` / `connection reset` | VPN or mobile hotspot; retry `git push` |
-| `Host key verification failed` (SSH) | Use HTTPS remote (step 1) |
-| Repo name | GitHub slug is `Epiradar` (redirects from `EpiRadar`) |
+| `connection reset` | 开 Clash → 运行 `PUSH_v57.bat` |
+| 无 `gh` CLI | 用浏览器手动发 Release（§2） |

@@ -55,8 +55,8 @@ python run_all.py --quick  # 跳过 determinism（省 ~2 min）
 | `Makefile` | `test` / `determinism` / `smoke-gi` / `align-japan` / `align-fisher` / `sim-a/b/c` |
 | `run_all.py` | 仓库根目录一键验证入口 |
 | `code/paths.py` | `ROOT`、`RESULTS`、`DATA_PROCESSED` 等相对路径 |
-| `CITATION.cff` | 软件引用元数据（**待填** GitHub URL） |
-| `.zenodo.json` | Zenodo 同步元数据（**待填** ORCID / 仓库 URL） |
+| `CITATION.cff` | 软件引用元数据（GitHub **Cite this repository**） |
+| `.zenodo.json` | 可选；Zenodo 不可达时可忽略 |
 | `LICENSE` | MIT（已有） |
 
 ---
