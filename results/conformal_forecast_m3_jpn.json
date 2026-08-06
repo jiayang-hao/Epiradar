@@ -1,0 +1,10 @@
+{
+  "object": "count_forecast_intervals_M3-NUTS_level95",
+  "n_origins_total": 19,
+  "n_calib_origins": 10,
+  "n_eval_origins": 9,
+  "factor": 0.7670622956494193,
+  "heldout_coverage_before": 0.9166666666666666,
+  "heldout_coverage_after": 0.8333333333333334,
+  "note": "Separate from simulation log-k conformal w=2.07"
+}

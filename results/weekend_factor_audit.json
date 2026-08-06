@@ -1,0 +1,8 @@
+{
+  "status": "cannot_verify_from_public_OWID",
+  "finding": "OWID Japan new_cases in the local dump are WEEKLY totals placed on Sunday only (174 nonzero days, all Sunday; Mon–Sat typically 0). True day-of-week reporting intensity is not recoverable from this file.",
+  "implication_for_Q6": "Paper M4-daily Sat/Mon=2.23 and Sun/Mon=1.83 cannot be re-audited from current OWID daily CSV. Those numbers require the original daily administrative series used in the M4-daily fit (not in v5.7-repro).",
+  "recommended_manuscript_note": "Weekend factors are conditional on the M4-daily Monday reference and the underlying daily feed; they should not be read as a claim that weekends have higher transmission. Public OWID Japan series in this archive are weekly snapshots and cannot validate weekday multipliers.",
+  "paper_values": {"Sat_over_Mon": 2.23, "CI": [1.95, 2.54], "Sun_over_Mon": 1.83, "CI": [1.63, 2.06]},
+  "action": "Softened Q6: treat as unresolved pending original daily feed; do not claim consistency with 'known weekend under-reporting' without that feed."
+}

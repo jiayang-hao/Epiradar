@@ -1,0 +1,10 @@
+{
+  "note": "Paired McNemar-style on origin\u00d7horizon 95% coverage",
+  "M3_cov95": 0.8157894736842105,
+  "M1_cov95": 0.7368421052631579,
+  "n_pairs": 76,
+  "n01_M1only": 0,
+  "n10_M3only": 6,
+  "mcnemar_stat": 4.166666666666667,
+  "mcnemar_p": 0.041226833337163815
+}

@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 from epiradar_core import eakf_rt, renewal_potential, run_nuts, serial_interval_pmf
-from epiradar_utils import calibrated_interval
+from epiradar_utils import CONFORMAL_FACTOR_95_POOLED, calibrated_interval
 
 RES = ROOT / "results"
 
@@ -34,7 +34,11 @@ def metrics_from_kt(kt: pd.DataFrame, gate: np.ndarray,
                     empirical_cov: float = 0.64) -> dict:
     k_lo, k_hi = kt["k_lo"].to_numpy(), kt["k_hi"].to_numpy()
     k_med = kt["k_median"].to_numpy()
-    lo_c, hi_c = calibrated_interval(k_lo, k_hi, k_med, empirical_coverage=empirical_cov)
+    lo_c, hi_c = calibrated_interval(
+        k_lo, k_hi, k_med,
+        empirical_coverage=empirical_cov,
+        conformal_factor=CONFORMAL_FACTOR_95_POOLED,
+    )
     nominal_w = np.nanmean(k_hi - k_lo)
     cal_w = np.nanmean(hi_c - lo_c)
     gated = gate[: len(k_med)]

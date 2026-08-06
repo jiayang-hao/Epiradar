@@ -35,6 +35,39 @@ BASE_INC = 5000.0
 SCENARIOS = ("a", "b", "c", "d")
 
 
+def _dump_weekly_intervals(scenario: str, seed: int, logk: np.ndarray,
+                           k_true: np.ndarray, valid: np.ndarray) -> None:
+    """Append per-week k(t) posterior intervals for conformal calibration."""
+    k_samp = np.exp(logk)  # (draws, T)
+    k_med = np.median(k_samp, axis=0)
+    k_lo95 = np.percentile(k_samp, 2.5, axis=0)
+    k_hi95 = np.percentile(k_samp, 97.5, axis=0)
+    k_lo80 = np.percentile(k_samp, 10.0, axis=0)
+    k_hi80 = np.percentile(k_samp, 90.0, axis=0)
+    out_path = RES / f"sim_intervals_{scenario}.csv"
+    rows = []
+    for t in range(T):
+        if not valid[t] or k_true[t] <= 0:
+            continue
+        rows.append({
+            "scenario": scenario,
+            "seed": seed,
+            "week": t,
+            "k_true": float(k_true[t]),
+            "k_median": float(k_med[t]),
+            "k_lo95": float(k_lo95[t]),
+            "k_hi95": float(k_hi95[t]),
+            "k_lo80": float(k_lo80[t]),
+            "k_hi80": float(k_hi80[t]),
+        })
+    df_new = pd.DataFrame(rows)
+    if out_path.exists():
+        df_old = pd.read_csv(out_path)
+        df_old = df_old[~((df_old["seed"] == seed) & (df_old["scenario"] == scenario))]
+        df_new = pd.concat([df_old, df_new], ignore_index=True)
+    df_new.to_csv(out_path, index=False)
+
+
 def simulate(scenario: str, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
     cases = np.zeros(T)
@@ -82,6 +115,7 @@ def one_rep(scenario: str, seed: int, n_warmup: int = 500,
 
     logk_rmse, k_cover = metrics(logk, K_TRUE)
     logr_rmse, r_cover = metrics(logr, R_TRUE)
+    _dump_weekly_intervals(scenario, seed, logk, K_TRUE, valid)
     diag = az.summary(idata)
     rhat_col = "r_hat" if "r_hat" in diag.columns else "r-hat"
     ess_col = "ess_bulk" if "ess_bulk" in diag.columns else "ess bulk"
@@ -97,24 +131,28 @@ def one_rep(scenario: str, seed: int, n_warmup: int = 500,
     }
 
 
-def run_scenario(scenario: str, rep_lo: int, rep_hi: int) -> None:
+def run_scenario(scenario: str, rep_lo: int, rep_hi: int, force: bool = False) -> None:
     out_path = RES / f"simstudy_{scenario}.csv"
     rows = pd.read_csv(out_path).to_dict("records") if out_path.exists() else []
     done = {r["seed"] for r in rows if r.get("scenario") == scenario}
     for seed in range(rep_lo, rep_hi + 1):
-        if seed in done:
+        if seed in done and not force:
             continue
         print(f"场景 {scenario} seed={seed} ...", flush=True)
-        rows.append(one_rep(scenario, seed))
+        rep = one_rep(scenario, seed)
+        if seed in done:
+            rows = [r for r in rows if not (r.get("scenario") == scenario and r.get("seed") == seed)]
+        rows.append(rep)
         pd.DataFrame(rows).to_csv(out_path, index=False)
-        print(f"  → {rows[-1]}", flush=True)
+        print(f"  → {rep}", flush=True)
 
 
 if __name__ == "__main__":
     scenario = sys.argv[1]
     rep_lo, rep_hi = int(sys.argv[2]), int(sys.argv[3])
+    force = "--force" in sys.argv
     if scenario == "all":
         for sc in SCENARIOS:
-            run_scenario(sc, rep_lo, rep_hi)
+            run_scenario(sc, rep_lo, rep_hi, force=force)
     else:
-        run_scenario(scenario, rep_lo, rep_hi)
+        run_scenario(scenario, rep_lo, rep_hi, force=force)
