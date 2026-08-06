@@ -1,10 +1,14 @@
 {
-  "note": "Paired McNemar-style on origin\u00d7horizon 95% coverage",
+  "note": "REBUILD caliber only — Paired McNemar on origin×horizon 95% coverage from code/run_rolling_wis_japan.py. Canonical Table 3 / McNemar: experiments/rolling_wis_canonical/ (M3-NUTS cov95=0.816 vs M1-NUTS 0.776, discordant 3:0, exact p=0.25).",
+  "canonical_pipeline": "experiments/rolling_wis_canonical/",
+  "rebuild_script": "code/run_rolling_wis_japan.py (NON-CANONICAL)",
   "M3_cov95": 0.8157894736842105,
   "M1_cov95": 0.7368421052631579,
   "n_pairs": 76,
   "n01_M1only": 0,
   "n10_M3only": 6,
   "mcnemar_stat": 4.166666666666667,
-  "mcnemar_p": 0.041226833337163815
+  "mcnemar_p": 0.041226833337163815,
+  "cori_poisson_cov95": 0.7236842105263158,
+  "cori_fix": "Rebuild cori: process-noise Poisson path. Canonical cori (SIGMA_RW=0.20 RW on log R) lives in experiments/rolling_wis_canonical/ and yields cov95=0.803."
 }

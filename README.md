@@ -21,7 +21,8 @@ Companion manuscript: `docs/EpiRadar_v5_paper.md` (v5.2, targeting *Epidemics* /
 | Japan XBB wave: posterior *k(t)* range | 0.22–3.31 (consistent with Ho et al. 2023) | `results/kt_rt_jpn.csv` |
 | Fisher information at Japan incidence scale | corr(log *R*, log *k*) = 0.014; CR-SD(log *k*) = 0.25 | `results/fisher_info.json` |
 | Raw vs 7-day-smoothed OWID input | mean *k* 0.025 vs 38.9 — smoothing biases *k* upward | `results/sensitivity_extended.csv` |
-| Runtime: EAKF vs NUTS M3 (Japan, 35 weeks) | 0.007 s vs 21.8 s (~3,100×) | `results/benchmark_timing.csv` |
+| Japan XBB rolling WIS (Table 3, canonical) | M3-NUTS 125,551; rel vs naive 1.2223 [1.07, 1.49]; cov95 0.816 | `experiments/rolling_wis_canonical/results/scores_agg.csv` |
+| Log-scale conformal (sim k intervals) | pooled w = 2.07 (95%), 2.11 (80%) | `results/conformal_clean_logscale.json` |
 
 ## Hardware benchmark reference
 
@@ -50,7 +51,9 @@ docs/            Manuscript (v5.2), cover letter, revision checklist
 results/         All authoritative outputs — every number in the paper traces here
   data_dictionary.md          Field-level documentation of every result file
 tests/           pytest suite (unit + regression + results-consistency tests)
-experiments/     determinism_check.py, smoke_gi.py, align_japan/fisher.py
+experiments/     determinism_check.py, smoke_gi.py, align_japan/fisher.py,
+                 **rolling_wis_canonical/** ← manuscript Table 3 production dump
+code/run_rolling_wis_japan.py   NON-CANONICAL rebuild (do not use for Table 3)
 run_all.py       One-command verify: test → determinism → smoke → align
 Makefile         make test / determinism / smoke-gi / align-* / sim-a/b/c
 .github/workflows/ci.yml   Push-triggered CI (no extra config)

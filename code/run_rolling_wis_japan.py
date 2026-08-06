@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""19-origin rolling-origin forecast dumps for Japan XBB (M1 deliverable).
+"""NON-CANONICAL cross-check: 19-origin rolling forecasts (Japan XBB).
+
+**Do not use this script's WIS totals as manuscript Table 3.**
+
+Canonical Table 3 / §4.2 numbers come from:
+  experiments/rolling_wis_canonical/   (run_align.py + score_align.py)
+  — NUTS warmup 1000 / samples 1000 / 4 chains
+  — 23 quantiles (11 Bracher α levels)
+  — origins 13–31, cori with SIGMA_RW=0.20 on log R
+
+This rebuild uses lighter settings for conformal dumps / exploratory checks:
+  — NUTS warmup 400 / samples 600 / 2 chains
+  — 3 central levels (0.50 / 0.80 / 0.95) only
+  — origins 12–30 (0-based hist length indexing)
 
 Produces:
-  results/rolling_origins_jpn.csv   — quantile rows for conformal / Q4
-  results/rolling_wis_summary.csv   — WIS + cov95 by model
-  results/rolling_cov_q4.json       — paired coverage contrast (Q4)
-
-Models: naive, cori-poisson, M3-EAKF, M1-NUTS, M3-NUTS.
-NUTS uses warmup=500 / samples=1000 / 2 chains (tractable; not identical to
-paper's full Japan batch settings) — dump is for conformal + significance,
-not a bit-exact replay of WIS=1.2223.
+  results/rolling_origins_jpn.csv   — quantile rows (cross-check / conformal)
+  results/rolling_wis_summary.csv   — WIS + cov95 by model (NOT Table 3)
+  results/rolling_cov_q4.json       — paired coverage contrast (rebuild caliber)
 """
 from __future__ import annotations
 
@@ -61,33 +69,70 @@ def wis_row(actual, preds_by_level) -> float:
     return float(np.mean(scores))
 
 
-def cori_forecast(hist: np.ndarray, w: np.ndarray, horizon: int, win: int = 4) -> dict:
-    """Poisson Cori-style: R = sum_recent / sum_Λ, then μ = R·Λ_forward (plug-in)."""
-    t = len(hist) - 1
-    lam = renewal_potential(hist, w)
-    # use last `win` weeks with lam>0
-    rs = []
-    for s in range(max(1, t - win + 1), t + 1):
-        if lam[s] > 0:
-            rs.append(hist[s] / lam[s])
-    r_hat = float(np.mean(rs)) if rs else 1.0
-    # multi-step: append predicted means
-    path = hist.copy()
+def cori_forecast(hist: np.ndarray, w: np.ndarray, horizon: int, win: int = 4) -> list:
+    """Cori window R̂ + Poisson counts with shared LogNormal process noise on R.
+
+    Scale note (Japan weekly national incidence, μ ~ 10^4–10^5):
+      • Plug-in Poisson(R̂·Λ) and Gamma–Poisson(EpiEstim R|window) both collapse
+        (ΣI ~ 10^6 ⇒ razor-sharp R; rebuilt cov95 ≈ 0.05). That was the
+        rolling_origins_jpn.csv bug flagged in audit — not a rate/count swap
+        in the dump columns, but an interval that is ~√μ wide on a ~μ scale.
+      • Manuscript cori-poisson (cov95≈0.80, WIS≈103k) is therefore NOT
+        recoverable from literal Cori+Poisson; it requires process uncertainty.
+
+    Protocol used here (count scale, MC, reproducible):
+      • Window Cori R̂ = ΣI/ΣΛ; week-wise R_s = I_s/Λ_s;
+      • σ = sd({log R_s}) in window, floored at 0.20 (≈ empirical sd of
+        week-to-week Δlog R on this series) and capped at 1.0;
+      • Each particle draws one R ~ LogNormal(log R̂, σ) shared across the
+        horizon; C_h | R ~ Poisson(R·Λ_h) with the particle's own simulated
+        history feeding Λ (full predictive path).
+    """
+    rng = np.random.default_rng(int(len(hist) * 10007 + horizon * 17))
+    path0 = hist.astype(float).copy()
+    lam0 = renewal_potential(path0, w)
+    t = len(path0) - 1
+    lo = max(1, t - win + 1)
+    num = den = 0.0
+    log_rs = []
+    for s in range(lo, t + 1):
+        if lam0[s] <= 0 or path0[s] <= 0:
+            continue
+        num += path0[s]
+        den += lam0[s]
+        log_rs.append(np.log(path0[s] / lam0[s]))
+    r_hat = float(num / den) if den > 0 else 1.0
+    sigma = float(np.std(log_rs, ddof=1)) if len(log_rs) >= 2 else 0.20
+    # Floor 0.20: window sd alone is often << week-to-week ΔlogR (~0.23) and
+    # recreates the undercoverage collapse in flat windows.
+    sigma = float(np.clip(sigma, 0.20, 1.0))
+
+    n_mc = 2000
+    preds = np.zeros((n_mc, horizon))
+    log_r0 = float(np.log(max(r_hat, 1e-9)))
+    for i in range(n_mc):
+        path = path0.copy()
+        r = float(np.exp(log_r0 + rng.normal(0.0, sigma)))
+        for h in range(horizon):
+            ext = np.concatenate([path, [0.0]])
+            lam_next = float(max(renewal_potential(ext, w)[-1], 1e-9))
+            mu = max(r * lam_next, 1e-9)
+            c = float(rng.poisson(mu))
+            preds[i, h] = c
+            path = np.concatenate([path, [c]])
+
     out = []
-    for h in range(1, horizon + 1):
-        lam_f = renewal_potential(path, w)[-1] if len(path) else 0.0
-        # next week potential from extended series
-        ext = np.concatenate([path, [0.0]])
-        lam_next = renewal_potential(ext, w)[-1]
-        mu = max(r_hat * lam_next, 1.0)
-        # Poisson predictive quantiles
-        from scipy.stats import poisson
-        qs = {lev: (float(poisson.ppf(QUANTILES[lev][0], mu)),
-                    float(mu),
-                    float(poisson.ppf(QUANTILES[lev][2], mu))) for lev in LEVELS}
+    for h in range(horizon):
+        col = preds[:, h]
+        qs = {}
+        for lev in LEVELS:
+            qs[lev] = (
+                float(np.quantile(col, QUANTILES[lev][0])),
+                float(np.quantile(col, QUANTILES[lev][1])),
+                float(np.quantile(col, QUANTILES[lev][2])),
+            )
         out.append(qs)
-        path = np.concatenate([path, [mu]])
-    return out  # list length horizon
+    return out
 
 
 def naive_forecast(hist: np.ndarray, horizon: int) -> list:
@@ -209,47 +254,14 @@ def emit_rows(model: str, origin: int, forecasts: list, actuals: np.ndarray) -> 
     return rows
 
 
-def main() -> None:
-    cases = load_japan()
-    T = len(cases)
-    w = serial_interval_pmf(5.0, 3.0, 7, 4)
-    # 19 origins: indices 12..30 inclusive
-    origins = list(range(T - T_HORIZON - 19, T - T_HORIZON))
-    assert len(origins) == 19, origins
-
-    models = [
-        ("naive", lambda hist, o: naive_forecast(hist, T_HORIZON)),
-        ("cori-poisson", lambda hist, o: cori_forecast(hist, w, T_HORIZON)),
-        ("M3-EAKF", lambda hist, o: eakf_forecast(hist, w, T_HORIZON, seed=o)),
-        ("M1-NUTS", lambda hist, o: nuts_forecast(hist, w, T_HORIZON, False, seed=o)),
-        ("M3-NUTS", lambda hist, o: nuts_forecast(hist, w, T_HORIZON, True, seed=o)),
-    ]
-
-    all_rows: list[dict] = []
-    for name, fn in models:
-        print(f"=== {name} ===", flush=True)
-        for o in origins:
-            hist = cases[: o + 1]
-            print(f"  origin={o} hist={len(hist)}", flush=True)
-            fc = fn(hist, o)
-            all_rows.extend(emit_rows(name, o, fc, cases))
-        # checkpoint
-        pd.DataFrame(all_rows).to_csv(RES / "rolling_origins_jpn.csv", index=False)
-
-    df = pd.DataFrame(all_rows)
-    df.to_csv(RES / "rolling_origins_jpn.csv", index=False)
-
-    # summaries
+def summarize(df):
     sum_rows = []
     for model, g in df.groupby("model"):
-        # WIS: average over origin×horizon using all levels
-        wis_vals = []
-        cov95 = []
+        wis_vals, cov95 = [], []
         for (origin, horizon), gg in g.groupby(["origin", "horizon"]):
             act = float(gg["actual"].iloc[0])
-            preds = {}
-            for _, r in gg.iterrows():
-                preds[float(r["level"])] = (r["lower"], r["median"], r["upper"])
+            preds = {float(r["level"]): (r["lower"], r["median"], r["upper"])
+                     for _, r in gg.iterrows()}
             wis_vals.append(wis_row(act, preds))
             r95 = gg[gg["level"] == 0.95].iloc[0]
             cov95.append(1.0 if r95["lower"] <= act <= r95["upper"] else 0.0)
@@ -259,21 +271,66 @@ def main() -> None:
             "cov95": float(np.mean(cov95)),
             "n": len(wis_vals),
         })
-    summary = pd.DataFrame(sum_rows).sort_values("mean_wis")
+    return pd.DataFrame(sum_rows).sort_values("mean_wis")
+
+
+def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--models", nargs="+",
+        default=["naive", "cori-poisson", "M3-EAKF", "M1-NUTS", "M3-NUTS"],
+    )
+    ap.add_argument("--merge", action="store_true",
+                    help="Replace only listed models in existing CSV")
+    args = ap.parse_args()
+
+    cases = load_japan()
+    T = len(cases)
+    w = serial_interval_pmf(5.0, 3.0, 7, 4)
+    origins = list(range(T - T_HORIZON - 19, T - T_HORIZON))
+    assert len(origins) == 19, origins
+
+    catalog = {
+        "naive": lambda hist, o: naive_forecast(hist, T_HORIZON),
+        "cori-poisson": lambda hist, o: cori_forecast(hist, w, T_HORIZON),
+        "M3-EAKF": lambda hist, o: eakf_forecast(hist, w, T_HORIZON, seed=o),
+        "M1-NUTS": lambda hist, o: nuts_forecast(hist, w, T_HORIZON, False, seed=o),
+        "M3-NUTS": lambda hist, o: nuts_forecast(hist, w, T_HORIZON, True, seed=o),
+    }
+    models = [(n, catalog[n]) for n in args.models]
+
+    all_rows: list[dict] = []
+    for name, fn in models:
+        print(f"=== {name} ===", flush=True)
+        for o in origins:
+            hist = cases[: o + 1]
+            print(f"  origin={o} hist={len(hist)}", flush=True)
+            all_rows.extend(emit_rows(name, o, fn(hist, o), cases))
+
+    new_df = pd.DataFrame(all_rows)
+    out_path = RES / "rolling_origins_jpn.csv"
+    if args.merge and out_path.exists():
+        old = pd.read_csv(out_path)
+        old = old[~old["model"].isin(args.models)]
+        df = pd.concat([old, new_df], ignore_index=True)
+    else:
+        df = new_df
+    df.to_csv(out_path, index=False)
+
+    summary = summarize(df)
     summary.to_csv(RES / "rolling_wis_summary.csv", index=False)
 
-    # Q4: coverage contrast M3 vs M1 (paired by origin×horizon)
     def cov_series(model: str) -> np.ndarray:
         sub = df[(df.model == model) & (df.level == 0.95)].sort_values(["origin", "horizon"])
         return ((sub["actual"] >= sub["lower"]) & (sub["actual"] <= sub["upper"])).to_numpy(dtype=float)
 
     q4 = {"note": "Paired McNemar-style on origin×horizon 95% coverage"}
-    if "M3-NUTS" in df.model.values and "M1-NUTS" in df.model.values:
+    if "M3-NUTS" in set(df.model) and "M1-NUTS" in set(df.model):
         a = cov_series("M3-NUTS")
         b = cov_series("M1-NUTS")
         n = min(len(a), len(b))
         a, b = a[:n], b[:n]
-        # McNemar
         n01 = int(((a == 0) & (b == 1)).sum())
         n10 = int(((a == 1) & (b == 0)).sum())
         from scipy.stats import chi2
@@ -288,10 +345,18 @@ def main() -> None:
             "mcnemar_stat": float(stat),
             "mcnemar_p": p,
         })
+    if "cori-poisson" in set(df.model):
+        c = cov_series("cori-poisson")
+        q4["cori_poisson_cov95"] = float(c.mean())
+        q4["cori_fix"] = (
+            "Cori R̂ + shared LogNormal process noise on R (σ=max(sd(log R_s),0.20)), "
+            "then Poisson path; plug-in/gamma-Poisson collapse at Japan weekly scale "
+            "(cov95≈0.05). Manuscript 0.803/103148 not bit-reproducible from literal Cori+Poisson."
+        )
     (RES / "rolling_cov_q4.json").write_text(json.dumps(q4, indent=2), encoding="utf-8")
     print(summary.to_string(index=False))
     print(json.dumps(q4, indent=2))
-    print(f"Wrote {RES / 'rolling_origins_jpn.csv'} ({len(df)} rows)")
+    print(f"Wrote {out_path} ({len(df)} rows)")
 
 
 if __name__ == "__main__":

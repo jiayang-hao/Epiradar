@@ -1,0 +1,248 @@
+Traceback (most recent call last):
+  File "/mnt/agents/output/work-item2/run_align.py", line 21, in <module>
+    from epiradar_core.model import gi_pmf
+  File "/mnt/agents/output/work-item2/epiradar_core/__init__.py", line 3, in <module>
+    from .model import gi_pmf, negbin_loglik, numpyro_model_M1, numpyro_model_M3
+  File "/mnt/agents/output/work-item2/epiradar_core/model.py", line 9, in <module>
+    import jax
+ModuleNotFoundError: No module named 'jax'
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 13 M1 NUTS 20.9s ok
+[fc ] origin 13 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 13 M3 NUTS 17.2s ok
+[fc ] origin 13 M3 NUTS done
+[fc ] origin 13 M3 EAKF 0.19s ok
+[fc ] origin 13 naive done
+[fc ] origin 13 cori done (R_hat=0.724)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 14 M1 NUTS 18.7s ok
+[fc ] origin 14 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 14 M3 NUTS 17.7s ok
+[fc ] origin 14 M3 NUTS done
+[fc ] origin 14 M3 EAKF 0.01s ok
+[fc ] origin 14 naive done
+[fc ] origin 14 cori done (R_hat=0.735)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 15 M1 NUTS 18.7s ok
+[fc ] origin 15 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 15 M3 NUTS 18.1s ok
+[fc ] origin 15 M3 NUTS done
+[fc ] origin 15 M3 EAKF 0.01s ok
+[fc ] origin 15 naive done
+[fc ] origin 15 cori done (R_hat=0.812)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 16 M1 NUTS 18.2s ok
+[fc ] origin 16 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 16 M3 NUTS 17.6s ok
+[fc ] origin 16 M3 NUTS done
+[fc ] origin 16 M3 EAKF 0.02s ok
+[fc ] origin 16 naive done
+[fc ] origin 16 cori done (R_hat=0.715)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 17 M1 NUTS 19.5s ok
+[fc ] origin 17 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 17 M3 NUTS 18.7s ok
+[fc ] origin 17 M3 NUTS done
+[fc ] origin 17 M3 EAKF 0.02s ok
+[fc ] origin 17 naive done
+[fc ] origin 17 cori done (R_hat=0.743)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 18 M1 NUTS 20.4s ok
+[fc ] origin 18 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 18 M3 NUTS 19.2s ok
+[fc ] origin 18 M3 NUTS done
+[fc ] origin 18 M3 EAKF 0.02s ok
+[fc ] origin 18 naive done
+[fc ] origin 18 cori done (R_hat=0.857)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 19 M1 NUTS 20.5s ok
+[fc ] origin 19 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 19 M3 NUTS 19.7s ok
+[fc ] origin 19 M3 NUTS done
+[fc ] origin 19 M3 EAKF 0.02s ok
+[fc ] origin 19 naive done
+[fc ] origin 19 cori done (R_hat=0.869)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 20 M1 NUTS 157.8s ok
+[fc ] origin 20 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+E0731 21:34:56.914320     601 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit__fori_collect_loop for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+Traceback (most recent call last):
+  File "/mnt/agents/output/work-item2/run_align.py", line 21, in <module>
+    from epiradar_core.model import gi_pmf
+  File "/mnt/agents/output/work-item2/epiradar_core/__init__.py", line 3, in <module>
+    from .model import gi_pmf, negbin_loglik, numpyro_model_M1, numpyro_model_M3
+  File "/mnt/agents/output/work-item2/epiradar_core/model.py", line 9, in <module>
+    import jax
+ModuleNotFoundError: No module named 'jax'
+[retry 1] deps missing, reinstalling...
+Looking in indexes: https://pypi.tuna.tsinghua.edu.cn/simple
+Collecting jax==0.11.0 (from jax[cpu]==0.11.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/d4/5a/26a1305f8978bc41f889a4172198c7d8976e8e394fc4d03597d9edfd6b7e/jax-0.11.0-py3-none-any.whl (3.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 102.0 MB/s eta 0:00:00
+Collecting numpyro==0.21.0
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/a4/03/f338093d5384e4f97cfdc8cd6f015ef8b4694dedb6f7a42ff4f7c7ff20aa/numpyro-0.21.0-py3-none-any.whl (394 kB)
+Collecting arviz==1.2.0
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/d2/37/e66d037fd935f40606fc5dc1c610d78653037dd62d656a25cead401d81dc/arviz-1.2.0-py3-none-any.whl (9.2 kB)
+Collecting jaxlib<=0.11.0,>=0.11.0 (from jax==0.11.0->jax[cpu]==0.11.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/86/f0/89c34a4877628edea6585699e42f7d3ed4c1e50140ade9c6efce85a0ab84/jaxlib-0.11.0-cp312-cp312-manylinux_2_27_x86_64.whl (87.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 87.3/87.3 MB 108.7 MB/s eta 0:00:00
+Collecting ml_dtypes>=0.5.0 (from jax==0.11.0->jax[cpu]==0.11.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/3a/cb/28ce52eb94390dda42599c98ea0204d74799e4d8047a0eb559b6fd648056/ml_dtypes-0.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (5.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 180.6 MB/s eta 0:00:00
+Collecting numpy>=2.1 (from jax==0.11.0->jax[cpu]==0.11.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/b8/a9/6e73d68500f80773f65f0654ea932019d6694329a0eb0ed0533de38df376/numpy-2.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.7/16.7 MB 169.5 MB/s eta 0:00:00
+Collecting opt_einsum (from jax==0.11.0->jax[cpu]==0.11.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl (71 kB)
+Collecting scipy>=1.15 (from jax==0.11.0->jax[cpu]==0.11.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/dd/aa/1b939f6c67ed68635bb538e6752d3dacc02f66535182e939a89581a44e9c/scipy-1.18.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 134.2 MB/s eta 0:00:00
+Collecting multipledispatch (from numpyro==0.21.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/51/c0/00c9809d8b9346eb238a6bbd5f83e846a4ce4503da94a4c08cb7284c325b/multipledispatch-1.0.0-py3-none-any.whl (12 kB)
+Collecting tqdm (from numpyro==0.21.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/f9/1c/01bfd571a64e7f270e6bab5e33777debe0edc56759233ce84f27dec92d14/tqdm-4.70.0-py3-none-any.whl (80 kB)
+Collecting arviz_base<1.3.0,>=1.2.0 (from arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/37/d7/82e5f456d50b6accf06d137594282bf6984526fa1b329a061f7b91b123aa/arviz_base-1.2.0-py3-none-any.whl (1.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 160.2 MB/s eta 0:00:00
+Collecting arviz_stats<1.3.0,>=1.2.0 (from arviz_stats[xarray]<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/96/8f/73f43d90534d49a4af4c8e35d5b60e2838435b0318f44262dc6fe2dd39d8/arviz_stats-1.2.0-py3-none-any.whl (183 kB)
+Collecting arviz_plots<1.3.0,>=1.2.0 (from arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/1a/06/85b6f3d07c8b0bd232c05c236188575074fcb9006174e5a5ca5b6dd12a9f/arviz_plots-1.2.0-py3-none-any.whl (243 kB)
+Collecting xarray>=2024.11.0 (from arviz_base<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/57/5b/28365212062939d213802e5e5fe855cdb231e1c2a93254ba1690066504e3/xarray-2026.7.0-py3-none-any.whl (1.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 173.2 MB/s eta 0:00:00
+Collecting typing-extensions>=3.10 (from arviz_base<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting lazy_loader>=0.4 (from arviz_base<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/8a/a1/8d812e53a5da1687abb10445275d41a8b13adb781bbf7196ddbcf8d88505/lazy_loader-0.5-py3-none-any.whl (8.0 kB)
+Collecting xarray-einstats (from arviz_stats[xarray]<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/30/7b/34a9ce89f7a1e78423ca5a66492341c4f7daf6d0e9668af427fc2a7bc099/xarray_einstats-0.11.0-py3-none-any.whl (39 kB)
+Collecting packaging (from lazy_loader>=0.4->arviz_base<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/df/b2/87e62e8c3e2f4b32e5fe99e0b86d576da1312593b39f47d8ceef365e95ed/packaging-26.2-py3-none-any.whl (100 kB)
+Collecting pandas>=2.2 (from xarray>=2024.11.0->arviz_base<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/12/98/e976540c1addf70442be7842a18cf70884a964abbf69442504f4d2939989/pandas-3.0.5-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (11.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.0/11.0 MB 185.2 MB/s eta 0:00:00
+Collecting python-dateutil>=2.8.2 (from pandas>=2.2->xarray>=2024.11.0->arviz_base<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+Collecting six>=1.5 (from python-dateutil>=2.8.2->pandas>=2.2->xarray>=2024.11.0->arviz_base<1.3.0,>=1.2.0->arviz==1.2.0)
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl (11 kB)
+Installing collected packages: multipledispatch, typing-extensions, tqdm, six, packaging, opt_einsum, numpy, scipy, python-dateutil, ml_dtypes, lazy_loader, pandas, jaxlib, arviz_stats, xarray, jax, xarray-einstats, numpyro, arviz_base, arviz_plots, arviz
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+opencv-python-headless 4.12.0.88 requires numpy<2.3.0,>=2; python_version >= "3.9", but you have numpy 2.5.1 which is incompatible.
+Successfully installed arviz-1.2.0 arviz_base-1.2.0 arviz_plots-1.2.0 arviz_stats-1.2.0 jax-0.11.0 jaxlib-0.11.0 lazy_loader-0.5 ml_dtypes-0.5.4 multipledispatch-1.0.0 numpy-2.5.1 numpyro-0.21.0 opt_einsum-3.4.0 packaging-26.2 pandas-3.0.5 python-dateutil-2.9.0.post0 scipy-1.18.0 six-1.17.0 tqdm-4.70.0 typing-extensions-4.16.0 xarray-2026.7.0 xarray-einstats-0.11.0
+
+[notice] A new release of pip is available: 25.0.1 -> 26.2
+[notice] To update, run: pip install --upgrade pip
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 20 M3 NUTS 22.8s ok
+[fc ] origin 20 M3 NUTS done
+[fc ] origin 20 M3 EAKF 0.14s ok
+[fc ] origin 20 naive done
+[fc ] origin 20 cori done (R_hat=0.850)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 21 M1 NUTS 17.8s ok
+[fc ] origin 21 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 21 M3 NUTS 18.0s ok
+[fc ] origin 21 M3 NUTS done
+[fc ] origin 21 M3 EAKF 0.02s ok
+[fc ] origin 21 naive done
+[fc ] origin 21 cori done (R_hat=0.927)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 22 M1 NUTS 18.0s ok
+[fc ] origin 22 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 22 M3 NUTS 18.2s ok
+[fc ] origin 22 M3 NUTS done
+[fc ] origin 22 M3 EAKF 0.02s ok
+[fc ] origin 22 naive done
+[fc ] origin 22 cori done (R_hat=0.999)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 23 M1 NUTS 17.5s ok
+[fc ] origin 23 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 23 M3 NUTS 18.8s ok
+[fc ] origin 23 M3 NUTS done
+[fc ] origin 23 M3 EAKF 0.02s ok
+[fc ] origin 23 naive done
+[fc ] origin 23 cori done (R_hat=1.085)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 24 M1 NUTS 18.0s ok
+[fc ] origin 24 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 24 M3 NUTS 18.1s ok
+[fc ] origin 24 M3 NUTS done
+[fc ] origin 24 M3 EAKF 0.02s ok
+[fc ] origin 24 naive done
+[fc ] origin 24 cori done (R_hat=1.040)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 25 M1 NUTS 17.6s ok
+[fc ] origin 25 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 25 M3 NUTS 19.0s ok
+[fc ] origin 25 M3 NUTS done
+[fc ] origin 25 M3 EAKF 0.02s ok
+[fc ] origin 25 naive done
+[fc ] origin 25 cori done (R_hat=1.095)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 26 M1 NUTS 18.8s ok
+[fc ] origin 26 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 26 M3 NUTS 19.5s ok
+[fc ] origin 26 M3 NUTS done
+[fc ] origin 26 M3 EAKF 0.02s ok
+[fc ] origin 26 naive done
+[fc ] origin 26 cori done (R_hat=1.093)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 27 M1 NUTS 19.4s ok
+[fc ] origin 27 M1 NUTS done
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(
+[fit] origin 27 M3 NUTS 105.9s ok
+[fc ] origin 27 M3 NUTS done
+[fc ] origin 27 M3 EAKF 0.10s ok
+[fc ] origin 27 naive done
+[fc ] origin 27 cori done (R_hat=0.918)
+/mnt/agents/output/work-item2/epiradar_core/inference.py:35: UserWarning: There are not enough devices to run parallel chains: expected 4 but got 2. Chains will be drawn sequentially. If you are running MCMC in CPU, consider using `numpyro.set_host_device_count(4)` at the beginning of your program. You can double-check how many devices are available in your system using `jax.local_device_count()`.
+  mcmc = MCMC(

@@ -110,3 +110,17 @@ All figures are script-generated (no manual editing): `fig_kt_rt_jpn.png` ← `r
 - `literature_verification.md` — independent reference verification log (incl. the retracted/fabricated Guo Z citation that was removed).
 - `revision_pipeline.log`, `pipeline_v4_run.log` — full stdout of pipeline runs.
 - Files matching `*_v4_*`, `loo_comparison.csv`, `apf_vs_mcmc_posterior.csv` — earlier-version artifacts retained for audit; superseded by the files above.
+
+## 7. Rolling-origin WIS (Japan XBB)
+
+### Canonical (manuscript Table 3) — `experiments/rolling_wis_canonical/results/`
+
+| File | Role |
+|---|---|
+| `forecasts.csv` | 8,740 quantile rows (19×4×5×23) |
+| `scores_agg.csv` | Absolute mean WIS / cov95 per model |
+| `bootstrap_relwis.csv` | Relative WIS + block-bootstrap CIs |
+
+### Non-canonical rebuild — `results/rolling_*.csv|json`
+
+Provenance: `code/run_rolling_wis_japan.py`. Lighter NUTS / 3 quantile levels. **Not** Table 3. See `SPEC.md` §5 and `experiments/rolling_wis_canonical/README.md`.

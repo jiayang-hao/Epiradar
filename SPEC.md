@@ -73,14 +73,29 @@ Code defaults: `epiradar_utils.CONFORMAL_FACTOR_95_POOLED = 2.07`.
 
 ---
 
-## 5. Burn-in
+## 5. Rolling-origin WIS (Japan XBB, Table 3)
+
+| Item | Canonical | Non-canonical rebuild |
+|---|---|---|
+| Location | `experiments/rolling_wis_canonical/` | `code/run_rolling_wis_japan.py` |
+| NUTS | 1000 warmup / 1000 samples / 4 chains | 400 / 600 / 2 |
+| Quantiles | 23 (11 α) | 3 levels |
+| Table 3 | **Yes** (`results/scores_agg.csv`) | No — exploratory / conformal only |
+| Cori | `SIGMA_RW = 0.20` on log R + Poisson paths | process-noise variant; not bit-identical |
+
+Absolute WIS / cov95 / relative WIS in the manuscript **must** match `experiments/rolling_wis_canonical/results/`.
+
+---
+
+## 6. Burn-in
 
 Evaluate posteriors from week **5** onward (0-based index ≥4), matching EpiEstim-style warm-up for Λ.
 
 ---
 
-## 6. Change log
+## 7. Change log
 
 | Date | Change |
 |---|---|
 | 2026-08-06 | Initial SPEC for v6.0-submission; conformal 2.07; GI keep-5; τ_dlog=0.04 |
+| 2026-08-06 | M8: deposit canonical rolling WIS under `experiments/rolling_wis_canonical/`; mark rebuild non-canonical |
